@@ -35,7 +35,7 @@
   var body = typeof $response.body === "string" ? $response.body : "";
   if (!body || body.charAt(0) !== "{") return $done({});
   if (fid === "welcomeHome" && !/floatLayer|promotionTabs|calender|skinConfig|pullDownFloor|webViewFloorList/.test(body)) return $done({});
-  if (fid === "personinfoBusiness" && !/bigSaleFloor|recommendFloor|plusFloor|newUserFloor|joyFloor|gameFloor|loanFloor|financeFloor|newsFloor|noticeFloor|commonPopup|floatLayer/.test(body)) return $done({});
+  if (fid === "personinfoBusiness" && !/bigSaleFloor|recommendFloor|plusFloor|newUserFloor|joyFloor|gameFloor|loanFloor|financeFloor|newsFloor|noticeFloor|commonPopup|floatLayer|behaviorFloor/.test(body)) return $done({});
 
   var obj;
   try { obj = JSON.parse(body); } catch (e) { return $done({}); }
@@ -67,7 +67,8 @@
     var GROUPS = {
       mine_promo: ["bigSaleFloor", "conciseBigSaleFloor", "conciseBigSaleTNFloor", "conciseBigSaleFloorTNLarge",
                    "newBigSaleFloor", "newBigSaleFloorTN", "newUserFloor",
-                   "plusFloor", "recommendfloor", "recommendFloor", "recommendFloorTN", "actionTNFloor"],
+                   "plusFloor", "recommendfloor", "recommendFloor", "recommendFloorTN", "actionTNFloor",
+                   "behaviorFloor", "behaviorFloor_v26", "conciseBehaviorFloor", "conciseBehaviorFloorTN"],
       mine_finance: ["loanFloor", "financeFloor"],
       mine_game: ["joyFloor", "gameFloor"],
       mine_news: ["newsFloor", "noticeFloor"]
