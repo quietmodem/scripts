@@ -8,25 +8,24 @@
 # https://github.com/Hey-sayiwanna/Surge-Modules
 
 [Argument]
-mine_promo = switch,true,tag=我的页面去推广楼层,desc=大促、推荐、新人、PLUS 等推广楼层
-mine_finance = switch,true,tag=我的页面去金融楼层,desc=金融、借贷推广楼层（钱包栏保留）
-mine_game = switch,true,tag=我的页面去游戏楼层,desc=游戏、赚金币楼层
-mine_news = switch,true,tag=我的页面去资讯楼层,desc=资讯、通知楼层
-mine_popup = switch,true,tag=我的页面去弹窗浮层,desc=弹窗、浮层、气泡
+popup = switch,true,tag=去除弹窗广告,desc=开=去除弹窗、引导气泡、角标、搜索推广词；关=保留
+home_float = switch,true,tag=去除首页浮层,desc=开=去除首页浮层、运营位、活动日历、皮肤；关=保留（图标楼层不受影响）
+mine_promo = switch,true,tag=去除我的页面推广楼层,desc=开=去除大促、推荐、新人、PLUS 等推广楼层；关=保留
+mine_finance = switch,true,tag=去除我的页面金融楼层,desc=开=去除金融、借贷推广楼层；关=保留（钱包栏始终保留）
+mine_game = switch,true,tag=去除我的页面游戏楼层,desc=开=去除游戏、赚金币楼层；关=保留
+mine_news = switch,true,tag=去除我的页面资讯楼层,desc=开=去除资讯、通知楼层；关=保留
+mine_popup = switch,true,tag=去除我的页面弹窗浮层,desc=开=去除我的页面弹窗、浮层、气泡；关=保留
 
 [Rule]
 AND,((DOMAIN,api.m.jd.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
 AND,((DOMAIN,beta-api.m.jd.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
-AND,((DOMAIN-SUFFIX,jd.com),(PROTOCOL,QUIC)),REJECT
-DOMAIN,dns.jd.com,REJECT
-DOMAIN,httpdns.jdcloud.com,REJECT
 
 [Rewrite]
 ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com)\/ header-del j-e-c J-E-C j-e-h J-E-H available-dictionary Available-Dictionary
 
 [Script]
-http-request ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com)\/client\.action\?(?:.*&)?functionId=(?:queryPagePopWindow|babelGetGuideTips|getWidgetV\d+|stationPullService|pendant|videoRedPacket|hourOrder_entrance_bubble|discoverCorner\w*|bottomNavigationCorner\w*|cornerCarousel|getBubbleInfo|searchBoxWord)(?:&|$) script-path=https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/jd/js/jd.js, requires-body=false, timeout=8, tag=京东弹窗本地秒空
-http-response ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com)\/(?:client\.action|api)?\?(?:[^#]*&)?functionId=(?:start|basicConfig|welcomeHome|personinfoBusiness)(?:&|$) script-path=https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/jd/js/jd.js, requires-body=true, timeout=10, argument=[{mine_promo},{mine_finance},{mine_game},{mine_news},{mine_popup}], tag=京东去广告
+http-request ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com)\/client\.action\?(?:.*&)?functionId=(?:queryPagePopWindow|babelGetGuideTips|getWidgetV\d+|stationPullService|pendant|videoRedPacket|hourOrder_entrance_bubble|discoverCorner\w*|bottomNavigationCorner\w*|cornerCarousel|getBubbleInfo|searchBoxWord)(?:&|$) script-path=https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/jd/js/jd.js, requires-body=false, timeout=8, argument=[{popup}], tag=京东弹窗本地秒空
+http-response ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com)\/(?:client\.action|api)?\?(?:[^#]*&)?functionId=(?:start|basicConfig|welcomeHome|personinfoBusiness)(?:&|$) script-path=https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/jd/js/jd.js, requires-body=true, timeout=10, argument=[{home_float},{mine_promo},{mine_finance},{mine_game},{mine_news},{mine_popup}], tag=京东去广告
 
 [Mitm]
 hostname = api.m.jd.com, beta-api.m.jd.com

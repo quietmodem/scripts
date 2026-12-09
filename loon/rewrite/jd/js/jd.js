@@ -7,7 +7,7 @@
   var m = url.match(/[?&]functionId=([^&#]+)/);
   var fid = m ? m[1] : "";
 
-  var args = { mine_promo: true, mine_finance: true, mine_game: true, mine_news: true, mine_popup: true };
+  var args = { popup: true, home_float: true, mine_promo: true, mine_finance: true, mine_game: true, mine_news: true, mine_popup: true };
   if (typeof $argument === "object" && $argument !== null) {
     for (var k in args) {
       if (k in $argument) args[k] = $argument[k] === true || $argument[k] === "true" || $argument[k] === 1;
@@ -16,6 +16,7 @@
 
   // 请求阶段：弹窗、引导气泡、角标、搜索推广词本地返回空
   if (typeof $response === "undefined") {
+    if (!args.popup) return $done({});
     var LOCAL = [
       [/^(?:queryPagePopWindow|babelGetGuideTips|getWidgetV\d+|stationPullService|pendant|videoRedPacket|hourOrder_entrance_bubble|discoverCorner\w*|bottomNavigationCorner\w*)$/,
         '{"code":"0","subCode":"0","isShow":"0","msg":"success","result":{},"success":true}'],
@@ -73,7 +74,7 @@
       if (d.JDCronet) del(d.JDCronet, ["enc_switch", "enc_businessTask"]);
       changed = true;
     }
-  } else if (fid === "welcomeHome") {
+  } else if (fid === "welcomeHome" && args.home_float) {
     // 首页：只去浮层与运营位，图标和楼层不动
     if (del(obj, ["promotionTabs", "calender", "floatLayer", "pullDownFloor", "skinConfig"])) changed = true;
     if (Array.isArray(obj.webViewFloorList) && obj.webViewFloorList.length) { obj.webViewFloorList = []; changed = true; }
