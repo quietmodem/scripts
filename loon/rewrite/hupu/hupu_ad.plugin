@@ -2,7 +2,9 @@
 
 #!desc=goblin 开屏广告 mock 空广告，避免 REJECT 干等
 
-#!date=2026-12-09
+#!date=2026-12-10
+
+#!icon=https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/Hupu.png
 
 #!loon_version=3.5.1(978)
 
