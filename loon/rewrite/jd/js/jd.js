@@ -1,0 +1,115 @@
+// 京东去广告：开屏 / 弹窗 / 首页浮层 / 我的页面推广精简
+// 处理方式参考 Hey-sayiwanna/JDPure
+// https://github.com/Hey-sayiwanna/Surge-Modules
+
+(function () {
+  var url = ($request && $request.url) || "";
+  var m = url.match(/[?&]functionId=([^&#]+)/);
+  var fid = m ? m[1] : "";
+
+  // 请求阶段：弹窗、引导气泡、角标、搜索推广词本地返回空
+  if (typeof $response === "undefined") {
+    var LOCAL = [
+      [/^(?:queryPagePopWindow|babelGetGuideTips|getWidgetV\d+|stationPullService|pendant|videoRedPacket|hourOrder_entrance_bubble|discoverCorner\w*|bottomNavigationCorner\w*)$/,
+        '{"code":"0","subCode":"0","isShow":"0","msg":"success","result":{},"success":true}'],
+      [/^cornerCarousel$/, '{"code":"0","bizCode":"0","message":"success","data":{"cornerInfoList":[]}}'],
+      [/^getBubbleInfo$/, '{"code":"0","result":[]}'],
+      [/^searchBoxWord$/, '{"code":"0","data":[],"list":[]}']
+    ];
+    for (var i = 0; i < LOCAL.length; i++) {
+      if (LOCAL[i][0].test(fid)) {
+        return $done({ response: { status: 200, headers: { "Content-Type": "application/json" }, body: LOCAL[i][1] } });
+      }
+    }
+    return $done({});
+  }
+
+  var body = typeof $response.body === "string" ? $response.body : "";
+  if (!body || body.charAt(0) !== "{") return $done({});
+
+  var obj;
+  try { obj = JSON.parse(body); } catch (e) { return $done({}); }
+  if (!obj || typeof obj !== "object") return $done({});
+
+  var changed = false;
+  function del(o, keys) {
+    var hit = false;
+    if (o && typeof o === "object") {
+      for (var i = 0; i < keys.length; i++) {
+        if (keys[i] in o) { delete o[keys[i]]; hit = true; }
+      }
+    }
+    return hit;
+  }
+
+  if (fid === "start") {
+    // 开屏广告
+    if (Array.isArray(obj.images) && obj.images.length) { obj.images = []; changed = true; }
+    if (Array.isArray(obj.data) && obj.data.length) { obj.data = []; changed = true; }
+    if ("showTimesDaily" in obj && obj.showTimesDaily !== 0) { obj.showTimesDaily = 0; changed = true; }
+  } else if (fid === "basicConfig") {
+    // 关 HTTPDNS 与传输加密、私有通道，保证接口走可 MITM 的明文 HTTPS
+    var d = obj.data;
+    if (d && typeof d === "object") {
+      if (d.JDHttpToolKit && d.JDHttpToolKit.httpdns) {
+        d.JDHttpToolKit.httpdns.httpdns = "0";
+        d.JDHttpToolKit.httpdns.dnsvip = "";
+      }
+      if (d.JDHttpToolKit && d.JDHttpToolKit.dnsvipV6) d.JDHttpToolKit.dnsvipV6.dnsvip_v6 = "";
+      var fc = d.JDFoundationConfig;
+      if (fc && fc.NetworkConfig) {
+        fc.NetworkConfig.encryptTransmission = "0";
+        fc.NetworkConfig.encryptFailedThreshold = 1;
+      }
+      if (fc && fc.PhcEngineConfig) fc.PhcEngineConfig.phcEngineConfig = "0";
+      if (d.JDReact && d.JDReact.JDReactDNS) d.JDReact.JDReactDNS.switch = "0";
+      if (d.JDCronet) del(d.JDCronet, ["enc_switch", "enc_businessTask"]);
+      changed = true;
+    }
+  } else if (fid === "welcomeHome") {
+    // 首页：只去浮层与运营位，图标和楼层不动
+    if (del(obj, ["promotionTabs", "calender", "floatLayer", "pullDownFloor", "skinConfig"])) changed = true;
+    if (Array.isArray(obj.webViewFloorList) && obj.webViewFloorList.length) { obj.webViewFloorList = []; changed = true; }
+  } else if (fid === "personinfoBusiness") {
+    // 我的页面：精简产品推广楼层，钱包、订单、工具入口保留
+    var DROP = {};
+    ["bigSaleFloor", "conciseBigSaleFloor", "conciseBigSaleTNFloor", "conciseBigSaleFloorTNLarge",
+     "newBigSaleFloor", "newBigSaleFloorTN", "newUserFloor", "newsFloor", "noticeFloor",
+     "plusFloor", "recommendfloor", "recommendFloor", "recommendFloorTN",
+     "joyFloor", "gameFloor", "loanFloor", "financeFloor", "actionTNFloor"
+    ].forEach(function (k) { DROP[k] = true; });
+    var POP = ["commonPopup", "commonPopup_dynamic", "floatLayer", "equityTips", "equityWindows",
+               "equityFloatLayer", "page_tips", "page_windows", "vpage_windows",
+               "freqCardInfoList", "lottieFatigue", "lottieFatigueInfo",
+               "sidebarXview", "dialogXview", "tipsXview",
+               "newPlusBlackCard", "plusBlackCard", "studentCard",
+               "titleBarIconBubble", "titleBarIconBubbleHeadGp", "serviceStripInfo"];
+    var clean = function (floors) {
+      if (!Array.isArray(floors)) return floors;
+      var out = [];
+      floors.forEach(function (f) {
+        if (!f || typeof f !== "object") return;
+        if (DROP[String(f.mId || "")] || DROP[String(f.refId || "")]) { changed = true; return; }
+        var fd = f.data;
+        if (fd && typeof fd === "object") {
+          if (del(fd, POP)) changed = true;
+          if (Array.isArray(fd.commonTips) && fd.commonTips.length) { fd.commonTips = []; changed = true; }
+          if (Array.isArray(fd.commonWindows) && fd.commonWindows.length) { fd.commonWindows = []; changed = true; }
+          var nav = fd.topNavigationBar;
+          if (nav && Array.isArray(nav.settingInfos)) {
+            nav.settingInfos.forEach(function (s) {
+              if (s && s.redDot && s.redDot.bubbleText) { delete s.redDot; changed = true; }
+            });
+          }
+        }
+        out.push(f);
+      });
+      return out;
+    };
+    if (Array.isArray(obj.floors)) obj.floors = clean(obj.floors);
+    if (obj.others && Array.isArray(obj.others.floors)) obj.others.floors = clean(obj.others.floors);
+    if (del(obj, ["titleBarIconBubble", "titleBarIconBubbleHeadGp", "equityTips", "equityWindows", "equityFloatLayer"])) changed = true;
+  }
+
+  $done(changed ? { body: JSON.stringify(obj) } : {});
+})();
