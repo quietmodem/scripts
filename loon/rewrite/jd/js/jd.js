@@ -34,6 +34,8 @@
 
   var body = typeof $response.body === "string" ? $response.body : "";
   if (!body || body.charAt(0) !== "{") return $done({});
+  if (fid === "welcomeHome" && !/floatLayer|promotionTabs|calender|skinConfig|pullDownFloor|webViewFloorList/.test(body)) return $done({});
+  if (fid === "personinfoBusiness" && !/bigSaleFloor|recommendFloor|plusFloor|newUserFloor|joyFloor|gameFloor|loanFloor|financeFloor|newsFloor|noticeFloor|commonPopup|floatLayer/.test(body)) return $done({});
 
   var obj;
   try { obj = JSON.parse(body); } catch (e) { return $done({}); }
@@ -55,25 +57,6 @@
     if (Array.isArray(obj.images) && obj.images.length) { obj.images = []; changed = true; }
     if (Array.isArray(obj.data) && obj.data.length) { obj.data = []; changed = true; }
     if ("showTimesDaily" in obj && obj.showTimesDaily !== 0) { obj.showTimesDaily = 0; changed = true; }
-  } else if (fid === "basicConfig") {
-    // 关 HTTPDNS 与传输加密、私有通道，保证接口走可 MITM 的明文 HTTPS
-    var d = obj.data;
-    if (d && typeof d === "object") {
-      if (d.JDHttpToolKit && d.JDHttpToolKit.httpdns) {
-        d.JDHttpToolKit.httpdns.httpdns = "0";
-        d.JDHttpToolKit.httpdns.dnsvip = "";
-      }
-      if (d.JDHttpToolKit && d.JDHttpToolKit.dnsvipV6) d.JDHttpToolKit.dnsvipV6.dnsvip_v6 = "";
-      var fc = d.JDFoundationConfig;
-      if (fc && fc.NetworkConfig) {
-        fc.NetworkConfig.encryptTransmission = "0";
-        fc.NetworkConfig.encryptFailedThreshold = 1;
-      }
-      if (fc && fc.PhcEngineConfig) fc.PhcEngineConfig.phcEngineConfig = "0";
-      if (d.JDReact && d.JDReact.JDReactDNS) d.JDReact.JDReactDNS.switch = "0";
-      if (d.JDCronet) del(d.JDCronet, ["enc_switch", "enc_businessTask"]);
-      changed = true;
-    }
   } else if (fid === "welcomeHome" && args.home_float) {
     // 首页：只去浮层与运营位，图标和楼层不动
     if (del(obj, ["promotionTabs", "calender", "floatLayer", "pullDownFloor", "skinConfig"])) changed = true;

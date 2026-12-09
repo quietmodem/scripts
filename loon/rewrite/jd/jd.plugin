@@ -1,5 +1,5 @@
 #!name=京东去广告
-#!desc=去除开屏、弹窗广告，精简我的页面推广
+#!desc=去除开屏、弹窗广告，精简我的页面推广 v3
 #!date=2026-12-10
 #!author=quietmodem
 #!homepage=https://github.com/quietmodem/scripts
@@ -17,16 +17,12 @@ mine_game = switch,true,tag=去除我的页面游戏楼层,desc=开=去除游戏
 mine_news = switch,true,tag=去除我的页面资讯楼层,desc=开=去除资讯、通知楼层；关=保留
 mine_popup = switch,true,tag=去除我的页面弹窗浮层,desc=开=去除我的页面弹窗、浮层、气泡；关=保留
 
-[Rule]
-AND,((DOMAIN,api.m.jd.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
-AND,((DOMAIN,beta-api.m.jd.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
-
 [Rewrite]
-^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com)\/ header-del j-e-c J-E-C j-e-h J-E-H available-dictionary Available-Dictionary
+^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com)\/(?:client\.action|api)?\?(?:[^#]*&)?functionId=(?:start|welcomeHome|personinfoBusiness)(?:&|$) header-del j-e-c J-E-C j-e-h J-E-H
 
 [Script]
 http-request ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com)\/client\.action\?(?:.*&)?functionId=(?:queryPagePopWindow|babelGetGuideTips|getWidgetV\d+|stationPullService|pendant|videoRedPacket|hourOrder_entrance_bubble|discoverCorner\w*|bottomNavigationCorner\w*|cornerCarousel|getBubbleInfo|searchBoxWord)(?:&|$) script-path=https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/jd/js/jd.js, requires-body=false, timeout=8, argument=[{popup}], tag=京东弹窗本地秒空
-http-response ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com)\/(?:client\.action|api)?\?(?:[^#]*&)?functionId=(?:start|basicConfig|welcomeHome|personinfoBusiness)(?:&|$) script-path=https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/jd/js/jd.js, requires-body=true, timeout=10, argument=[{home_float},{mine_promo},{mine_finance},{mine_game},{mine_news},{mine_popup}], tag=京东去广告
+http-response ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com)\/(?:client\.action|api)?\?(?:[^#]*&)?functionId=(?:start|welcomeHome|personinfoBusiness)(?:&|$) script-path=https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/jd/js/jd.js, requires-body=true, timeout=10, argument=[{home_float},{mine_promo},{mine_finance},{mine_game},{mine_news},{mine_popup}], tag=京东去广告
 
 [Mitm]
 hostname = api.m.jd.com, beta-api.m.jd.com
