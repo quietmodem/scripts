@@ -7,6 +7,13 @@
   var m = url.match(/[?&]functionId=([^&#]+)/);
   var fid = m ? m[1] : "";
 
+  var args = { mine_promo: true, mine_finance: true, mine_game: true, mine_news: true, mine_popup: true };
+  if (typeof $argument === "object" && $argument !== null) {
+    for (var k in args) {
+      if (k in $argument) args[k] = $argument[k] === true || $argument[k] === "true" || $argument[k] === 1;
+    }
+  }
+
   // 请求阶段：弹窗、引导气泡、角标、搜索推广词本地返回空
   if (typeof $response === "undefined") {
     var LOCAL = [
@@ -73,11 +80,17 @@
   } else if (fid === "personinfoBusiness") {
     // 我的页面：精简产品推广楼层，钱包、订单、工具入口保留
     var DROP = {};
-    ["bigSaleFloor", "conciseBigSaleFloor", "conciseBigSaleTNFloor", "conciseBigSaleFloorTNLarge",
-     "newBigSaleFloor", "newBigSaleFloorTN", "newUserFloor", "newsFloor", "noticeFloor",
-     "plusFloor", "recommendfloor", "recommendFloor", "recommendFloorTN",
-     "joyFloor", "gameFloor", "loanFloor", "financeFloor", "actionTNFloor"
-    ].forEach(function (k) { DROP[k] = true; });
+    var GROUPS = {
+      mine_promo: ["bigSaleFloor", "conciseBigSaleFloor", "conciseBigSaleTNFloor", "conciseBigSaleFloorTNLarge",
+                   "newBigSaleFloor", "newBigSaleFloorTN", "newUserFloor",
+                   "plusFloor", "recommendfloor", "recommendFloor", "recommendFloorTN", "actionTNFloor"],
+      mine_finance: ["loanFloor", "financeFloor"],
+      mine_game: ["joyFloor", "gameFloor"],
+      mine_news: ["newsFloor", "noticeFloor"]
+    };
+    for (var g in GROUPS) {
+      if (args[g]) GROUPS[g].forEach(function (k) { DROP[k] = true; });
+    }
     var POP = ["commonPopup", "commonPopup_dynamic", "floatLayer", "equityTips", "equityWindows",
                "equityFloatLayer", "page_tips", "page_windows", "vpage_windows",
                "freqCardInfoList", "lottieFatigue", "lottieFatigueInfo",
@@ -91,7 +104,7 @@
         if (!f || typeof f !== "object") return;
         if (DROP[String(f.mId || "")] || DROP[String(f.refId || "")]) { changed = true; return; }
         var fd = f.data;
-        if (fd && typeof fd === "object") {
+        if (args.mine_popup && fd && typeof fd === "object") {
           if (del(fd, POP)) changed = true;
           if (Array.isArray(fd.commonTips) && fd.commonTips.length) { fd.commonTips = []; changed = true; }
           if (Array.isArray(fd.commonWindows) && fd.commonWindows.length) { fd.commonWindows = []; changed = true; }
@@ -108,7 +121,7 @@
     };
     if (Array.isArray(obj.floors)) obj.floors = clean(obj.floors);
     if (obj.others && Array.isArray(obj.others.floors)) obj.others.floors = clean(obj.others.floors);
-    if (del(obj, ["titleBarIconBubble", "titleBarIconBubbleHeadGp", "equityTips", "equityWindows", "equityFloatLayer"])) changed = true;
+    if (args.mine_popup && del(obj, ["titleBarIconBubble", "titleBarIconBubbleHeadGp", "equityTips", "equityWindows", "equityFloatLayer"])) changed = true;
   }
 
   $done(changed ? { body: JSON.stringify(obj) } : {});

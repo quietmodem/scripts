@@ -7,6 +7,13 @@
 # 处理方式参考 Hey-sayiwanna/JDPure
 # https://github.com/Hey-sayiwanna/Surge-Modules
 
+[Argument]
+mine_promo = switch,true,tag=我的页面去推广楼层,desc=大促、推荐、新人、PLUS 等推广楼层
+mine_finance = switch,true,tag=我的页面去金融楼层,desc=金融、借贷推广楼层（钱包栏保留）
+mine_game = switch,true,tag=我的页面去游戏楼层,desc=游戏、赚金币楼层
+mine_news = switch,true,tag=我的页面去资讯楼层,desc=资讯、通知楼层
+mine_popup = switch,true,tag=我的页面去弹窗浮层,desc=弹窗、浮层、气泡
+
 [Rule]
 AND,((DOMAIN,api.m.jd.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
 AND,((DOMAIN,beta-api.m.jd.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
@@ -19,7 +26,7 @@ DOMAIN,httpdns.jdcloud.com,REJECT
 
 [Script]
 http-request ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com)\/client\.action\?(?:.*&)?functionId=(?:queryPagePopWindow|babelGetGuideTips|getWidgetV\d+|stationPullService|pendant|videoRedPacket|hourOrder_entrance_bubble|discoverCorner\w*|bottomNavigationCorner\w*|cornerCarousel|getBubbleInfo|searchBoxWord)(?:&|$) script-path=https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/jd/js/jd.js, requires-body=false, timeout=8, tag=京东弹窗本地秒空
-http-response ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com)\/(?:client\.action|api)?\?(?:[^#]*&)?functionId=(?:start|basicConfig|welcomeHome|personinfoBusiness)(?:&|$) script-path=https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/jd/js/jd.js, requires-body=true, timeout=10, tag=京东去广告
+http-response ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com)\/(?:client\.action|api)?\?(?:[^#]*&)?functionId=(?:start|basicConfig|welcomeHome|personinfoBusiness)(?:&|$) script-path=https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/jd/js/jd.js, requires-body=true, timeout=10, argument=[{mine_promo},{mine_finance},{mine_game},{mine_news},{mine_popup}], tag=京东去广告
 
 [Mitm]
 hostname = api.m.jd.com, beta-api.m.jd.com
