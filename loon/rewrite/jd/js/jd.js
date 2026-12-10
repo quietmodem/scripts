@@ -6,6 +6,10 @@
   var url = ($request && $request.url) || "";
   var m = url.match(/[?&]functionId=([^&#]+)/);
   var fid = m ? m[1] : "";
+  if (!fid && typeof $request === "object" && $request && typeof $request.body === "string") {
+    var bm = $request.body.match(/functionId["']?\s*[:=]\s*["']?([A-Za-z0-9_]+)/);
+    if (bm) fid = bm[1];
+  }
 
   var args = { popup: true, home_float: true, mine_promo: true, mine_finance: true, mine_game: true, mine_news: true, mine_popup: true };
   if (typeof $argument === "object" && $argument !== null) {
@@ -70,9 +74,7 @@
                    "plusFloor", "recommendfloor", "recommendFloor", "recommendFloorTN", "actionTNFloor",
                    "behaviorFloor", "behaviorFloor_v26", "conciseBehaviorFloor", "conciseBehaviorFloorTN",
                    "jdmine_behavior_move", "buyOften", "newAttentionCard", "newStyleAttentionCard", "wmAttentionTN", "elder_attention", "iconToolFloor"],
-      mine_finance: ["loanFloor", "financeFloor", "simpleCardFloorTN", "simpleCardFloor_v26",
-                     "threeInOneFloor", "threeInOneFloor_v26", "jdmine_threeInOneFloor_v26",
-                     "newWalletIdFloor", "walletFloor", "walletFloor_v26"],
+      mine_finance: ["loanFloor", "financeFloor"],
       mine_game: ["joyFloor", "gameFloor"],
       mine_news: ["newsFloor", "noticeFloor"]
     };
@@ -92,6 +94,20 @@
         if (!f || typeof f !== "object") return;
         if (DROP[String(f.mId || "")] || DROP[String(f.refId || "")]) { changed = true; return; }
         var fd = f.data;
+        if (args.mine_finance && /threeInOneFloor|simpleCardFloor|walletFloor/.test(String(f.mId || "") + String(f.refId || "")) && fd && typeof fd === "object") {
+          var td = fd.tnData;
+          if (td && Array.isArray(td.nodes)) {
+            var kept = td.nodes.filter(function (n) {
+              if (!n || typeof n !== "object") return false;
+              if (Array.isArray(n.walletList)) return false;
+              var s = JSON.stringify(n);
+              if (/joy|game|互动游戏|赚红包|刮卡/.test(s) && !/京东服务|京东快递|京东互医/.test(s)) return false;
+              if (/白条|金条|黄金|钱包/.test(s) && !/京东服务|京东快递|京东互医/.test(s)) return false;
+              return true;
+            });
+            if (kept.length !== td.nodes.length) { td.nodes = kept; changed = true; }
+          }
+        }
         if (args.mine_popup && fd && typeof fd === "object") {
           if (del(fd, POP)) changed = true;
           if (Array.isArray(fd.commonTips) && fd.commonTips.length) { fd.commonTips = []; changed = true; }
