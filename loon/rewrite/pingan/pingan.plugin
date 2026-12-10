@@ -1,12 +1,9 @@
 #!name=平安好车主去开屏
-#!desc=去除开屏 v4
+#!desc=去除开屏 v5
 #!date=2026-12-10
 #!author=quietmodem
 #!homepage=https://github.com/quietmodem/scripts
 #!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/f1/fd/ce/f1fdcec5-1dc8-e797-74cb-ad46ca847475/AppIcon-1x_U007ephone-0-1-0-sRGB-85-220-0.png/512x512bb.jpg
-
-[Rule]
-DOMAIN,padn-access.pingan.com.cn,REJECT
 
 [Rewrite]
 request if ${url} ~= /^https?:\/\/iobs\.pingan\.com\.cn\/download\/icore-aops-base-dmz-prd\/(YourSystemName|icore-apps-ad)/i then reject(200)
