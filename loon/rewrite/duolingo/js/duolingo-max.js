@@ -83,7 +83,7 @@ try {
     };
 
     const applyAll = (userdata) => {
-        if (args.max_unlock !== false) applyGold(userdata);
+        if (args.max_unlock !== false && args.max_unlock !== 'false') applyGold(userdata);
         applyXpBoost(userdata);
         applyUnlockAll(userdata);
     };
