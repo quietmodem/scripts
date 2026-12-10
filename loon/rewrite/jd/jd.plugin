@@ -1,5 +1,5 @@
 #!name=京东去广告
-#!desc=去除开屏、弹窗广告，精简我的页面推广 v9
+#!desc=去除开屏、弹窗广告，精简我的页面推广 v10
 #!date=2026-12-10
 #!author=quietmodem
 #!homepage=https://github.com/quietmodem/scripts
@@ -16,6 +16,10 @@ mine_finance = switch,true,tag=去除我的页面钱包游戏栏,desc=开=去除
 mine_game = switch,true,tag=去除我的页面游戏楼层,desc=开=去除游戏、赚金币楼层；关=保留
 mine_news = switch,true,tag=去除我的页面资讯楼层,desc=开=去除资讯、通知楼层；关=保留
 mine_popup = switch,true,tag=去除我的页面弹窗浮层,desc=开=去除我的页面弹窗、浮层、气泡；关=保留
+
+[Rule]
+AND,((DOMAIN,api.m.jd.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
+AND,((DOMAIN,beta-api.m.jd.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT
 
 [Rewrite]
 ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com)\/(?:(?:client\.action|api)?\?(?:[^#]*&)?functionId=(?:start|welcomeHome|personinfoBusiness|basicConfig)(?:&|$)|client\.action\?$) header-del j-e-c J-E-C j-e-h J-E-H available-dictionary Available-Dictionary
