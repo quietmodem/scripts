@@ -1,5 +1,5 @@
 #!name=京东去广告
-#!desc=去除开屏、弹窗广告，精简我的页面推广 v12
+#!desc=去除开屏、弹窗广告，精简我的页面推广 v13
 #!date=2026-12-10
 #!author=quietmodem
 #!homepage=https://github.com/quietmodem/scripts
@@ -8,21 +8,12 @@
 # 处理方式参考 Hey-sayiwanna/JDPure
 # https://github.com/Hey-sayiwanna/Surge-Modules
 
-[Argument]
-popup = switch,true,tag=去除弹窗广告,desc=开=去除弹窗、引导气泡、角标、搜索推广词；关=保留
-home_float = switch,true,tag=去除首页浮层,desc=开=去除首页浮层、运营位、活动日历、皮肤；关=保留（图标楼层不受影响）
-mine_promo = switch,true,tag=去除我的页面推广楼层,desc=开=去除大促、推荐、新人、PLUS 等推广楼层；关=保留
-mine_finance = switch,true,tag=去除我的页面钱包游戏栏,desc=开=去除钱包、互动游戏两列及金融借贷楼层，保留京东服务列；关=保留
-mine_game = switch,true,tag=去除我的页面游戏楼层,desc=开=去除游戏、赚金币楼层；关=保留
-mine_news = switch,true,tag=去除我的页面资讯楼层,desc=开=去除资讯、通知楼层；关=保留
-mine_popup = switch,true,tag=去除我的页面弹窗浮层,desc=开=去除我的页面弹窗、浮层、气泡；关=保留
-
 [Rewrite]
 ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com)\/(?:(?:client\.action|api)?\?(?:[^#]*&)?functionId=(?:start|welcomeHome|personinfoBusiness|basicConfig)(?:&|$)|client\.action\?$) header-del j-e-c J-E-C j-e-h J-E-H available-dictionary Available-Dictionary
 
 [Script]
-http-request ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com)\/client\.action\?(?:.*&)?functionId=(?:queryPagePopWindow|babelGetGuideTips|getWidgetV\d+|stationPullService|pendant|videoRedPacket|hourOrder_entrance_bubble|discoverCorner\w*|bottomNavigationCorner\w*|cornerCarousel|getBubbleInfo|searchBoxWord)(?:&|$) script-path=https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/jd/js/jd.js, requires-body=false, timeout=8, argument=[{popup}], tag=京东弹窗本地秒空
-http-response ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com)\/(?:(?:client\.action|api)?\?(?:[^#]*&)?functionId=(?:start|welcomeHome|personinfoBusiness|basicConfig)(?:&|$)|client\.action\?$) script-path=https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/jd/js/jd.js, requires-body=true, timeout=10, argument=[{home_float},{mine_promo},{mine_finance},{mine_game},{mine_news},{mine_popup}], tag=京东去广告
+http-request ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com)\/client\.action\?(?:.*&)?functionId=(?:queryPagePopWindow|babelGetGuideTips|getWidgetV\d+|stationPullService|pendant|videoRedPacket|hourOrder_entrance_bubble|discoverCorner\w*|bottomNavigationCorner\w*|cornerCarousel|getBubbleInfo|searchBoxWord)(?:&|$) script-path=https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/jd/js/jd.js, requires-body=false, timeout=8, tag=京东弹窗本地秒空
+http-response ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com)\/(?:(?:client\.action|api)?\?(?:[^#]*&)?functionId=(?:start|welcomeHome|personinfoBusiness|basicConfig)(?:&|$)|client\.action\?$) script-path=https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/jd/js/jd.js, requires-body=true, timeout=10, tag=京东去广告
 
 [Mitm]
 hostname = api.m.jd.com, beta-api.m.jd.com
