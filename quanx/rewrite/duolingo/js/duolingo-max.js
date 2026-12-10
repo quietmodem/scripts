@@ -29,6 +29,15 @@ try {
                 }
             });
         }
+        userdata.subscriberLevel = 'GOLD';
+        if (!userdata.trackingProperties) userdata.trackingProperties = {};
+        [
+            "has_item_immersive_subscription",
+            "has_item_premium_subscription",
+            "has_item_live_subscription",
+            "has_item_gold_subscription",
+            "has_item_max_subscription"
+        ].forEach(p => userdata.trackingProperties[p] = true);
     };
 
     const applyXpBoost = (userdata) => {
@@ -74,7 +83,7 @@ try {
     };
 
     const applyAll = (userdata) => {
-        applyGold(userdata);
+        if (args.max_unlock !== false) applyGold(userdata);
         applyXpBoost(userdata);
         applyUnlockAll(userdata);
     };
