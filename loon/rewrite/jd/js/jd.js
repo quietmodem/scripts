@@ -1,7 +1,3 @@
-// 京东去广告：开屏 / 弹窗 / 首页浮层 / 我的页面推广精简
-// 处理方式参考 Hey-sayiwanna/JDPure
-// https://github.com/Hey-sayiwanna/Surge-Modules
-
 (function () {
   var url = ($request && $request.url) || "";
   var m = url.match(/[?&]functionId=([^&#]+)/);
@@ -17,8 +13,6 @@
       if (k in $argument) args[k] = $argument[k] === true || $argument[k] === "true" || $argument[k] === 1;
     }
   }
-
-  // 请求阶段：弹窗、引导气泡、角标、搜索推广词本地返回空
   if (typeof $response === "undefined") {
     if (!args.popup) return $done({});
     var LOCAL = [
@@ -64,7 +58,6 @@
   }
 
   if (fid === "basicConfig") {
-    // 只关私有通道和三栏楼层缓存，不动 HTTPDNS 和传输加密
     var d = obj.data;
     if (d && typeof d === "object") {
       if (d.JDCronet && del(d.JDCronet, ["enc_switch", "enc_businessTask"])) changed = true;
@@ -84,16 +77,13 @@
       }
     }
   } else if (fid === "start") {
-    // 开屏广告
     if (Array.isArray(obj.images) && obj.images.length) { obj.images = []; changed = true; }
     if (Array.isArray(obj.data) && obj.data.length) { obj.data = []; changed = true; }
     if ("showTimesDaily" in obj && obj.showTimesDaily !== 0) { obj.showTimesDaily = 0; changed = true; }
   } else if (fid === "welcomeHome" && args.home_float) {
-    // 首页：只去浮层与运营位，图标和楼层不动
     if (del(obj, ["promotionTabs", "calender", "floatLayer", "pullDownFloor", "skinConfig"])) changed = true;
     if (Array.isArray(obj.webViewFloorList) && obj.webViewFloorList.length) { obj.webViewFloorList = []; changed = true; }
   } else if (fid === "personinfoBusiness") {
-    // 我的页面：精简产品推广楼层，钱包、订单、工具入口保留
     var DROP = {};
     var GROUPS = {
       mine_promo: ["bigSaleFloor", "conciseBigSaleFloor", "conciseBigSaleTNFloor", "conciseBigSaleFloorTNLarge",

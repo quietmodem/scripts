@@ -1,12 +1,10 @@
 #!name=京东去广告
-#!desc=去除开屏、弹窗广告，精简我的页面推广 v13
+#!desc=去除开屏、弹窗广告，精简我的页面推广 v14
 #!date=2026-12-10
 #!author=quietmodem
 #!homepage=https://github.com/quietmodem/scripts
 #!icon=https://raw.githubusercontent.com/Tartarus2014/For-own-use/refs/heads/master/Color/JD.png
 
-# 处理方式参考 Hey-sayiwanna/JDPure
-# https://github.com/Hey-sayiwanna/Surge-Modules
 
 [Rewrite]
 ^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com)\/(?:(?:client\.action|api)?\?(?:[^#]*&)?functionId=(?:start|welcomeHome|personinfoBusiness|basicConfig)(?:&|$)|client\.action\?$) header-del j-e-c J-E-C j-e-h J-E-H available-dictionary Available-Dictionary
