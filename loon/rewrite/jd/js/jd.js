@@ -35,7 +35,7 @@
   var body = typeof $response.body === "string" ? $response.body : "";
   if (!body || body.charAt(0) !== "{") return $done({});
   if (fid === "welcomeHome" && !/floatLayer|promotionTabs|calender|skinConfig|pullDownFloor|webViewFloorList/.test(body)) return $done({});
-  if (fid === "personinfoBusiness" && !/bigSaleFloor|recommendFloor|plusFloor|newUserFloor|joyFloor|gameFloor|loanFloor|financeFloor|newsFloor|noticeFloor|commonPopup|floatLayer|behaviorFloor/.test(body)) return $done({});
+  if (fid === "personinfoBusiness" && !/bigSaleFloor|recommendFloor|plusFloor|newUserFloor|joyFloor|gameFloor|loanFloor|financeFloor|newsFloor|noticeFloor|commonPopup|floatLayer|behaviorFloor|threeInOneFloor|walletFloor|simpleCardFloor/.test(body)) return $done({});
 
   var obj;
   try { obj = JSON.parse(body); } catch (e) { return $done({}); }
@@ -68,8 +68,11 @@
       mine_promo: ["bigSaleFloor", "conciseBigSaleFloor", "conciseBigSaleTNFloor", "conciseBigSaleFloorTNLarge",
                    "newBigSaleFloor", "newBigSaleFloorTN", "newUserFloor",
                    "plusFloor", "recommendfloor", "recommendFloor", "recommendFloorTN", "actionTNFloor",
-                   "behaviorFloor", "behaviorFloor_v26", "conciseBehaviorFloor", "conciseBehaviorFloorTN"],
-      mine_finance: ["loanFloor", "financeFloor"],
+                   "behaviorFloor", "behaviorFloor_v26", "conciseBehaviorFloor", "conciseBehaviorFloorTN",
+                   "jdmine_behavior_move", "buyOften", "newAttentionCard", "newStyleAttentionCard", "wmAttentionTN", "elder_attention", "iconToolFloor"],
+      mine_finance: ["loanFloor", "financeFloor", "simpleCardFloorTN", "simpleCardFloor_v26",
+                     "threeInOneFloor", "threeInOneFloor_v26", "jdmine_threeInOneFloor_v26",
+                     "newWalletIdFloor", "walletFloor", "walletFloor_v26"],
       mine_game: ["joyFloor", "gameFloor"],
       mine_news: ["newsFloor", "noticeFloor"]
     };
