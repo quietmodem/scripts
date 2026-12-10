@@ -38,6 +38,13 @@
 
   var body = typeof $response.body === "string" ? $response.body : "";
   if (!body || body.charAt(0) !== "{") return $done({});
+  if (!fid) {
+    if (/JDCronet|threeInOneFloorCacheOpt/.test(body)) fid = "basicConfig";
+    else if (/threeInOneFloor|behaviorFloor|personinfoBusiness/.test(body)) fid = "personinfoBusiness";
+    else if (/showTimesDaily/.test(body)) fid = "start";
+    else if (/floatLayer|promotionTabs/.test(body) && /welcomeHome|floorList/.test(body)) fid = "welcomeHome";
+    else return $done({});
+  }
   if (fid === "welcomeHome" && !/floatLayer|promotionTabs|calender|skinConfig|pullDownFloor|webViewFloorList/.test(body)) return $done({});
   if (fid === "personinfoBusiness" && !/bigSaleFloor|recommendFloor|plusFloor|newUserFloor|joyFloor|gameFloor|loanFloor|financeFloor|newsFloor|noticeFloor|commonPopup|floatLayer|behaviorFloor|threeInOneFloor|walletFloor|simpleCardFloor/.test(body)) return $done({});
 
