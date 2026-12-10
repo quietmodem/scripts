@@ -1,5 +1,5 @@
 #!name = Duolingo Max 解锁 增强版
-#!desc = Duolingo iOS 版解锁 Max 会员，实现无限体力、去除广告、解锁视频通话等，支持经验加倍和自定义限时挑战时长 v6
+#!desc = Duolingo iOS 版解锁 Max 会员，实现无限体力、去除广告、解锁视频通话等，支持经验加倍和自定义限时挑战时长 v7
 #!date=2026-12-10
 
 #!icon=https://raw.githubusercontent.com/TAKAGIVEGETA/MyScripts/main/lingoDuo/lingoDuo.png
@@ -10,7 +10,6 @@
 # 来源：原作者 Takagivegeta 的 lingoDuo.plugin，本版仅把脚本地址改为 quietmodem/scripts 自托管，参数与规则未改动。
 
 [Argument]
-max_unlock = switch, true, tag = Max解锁, desc = 关闭后活动入口恢复（皮卡丘等联动活动）
 xp_boost = switch, false, tag = 经验加倍, desc = 开启后练习将获得加倍经验
 multiplier = select, "2", "3", tag = 选择经验倍数, desc = 经验倍数
 timer_switch = switch, false, tag = 限时挑战时间增强, desc = 开启后可在限时挑战中自定义时长
@@ -19,7 +18,7 @@ unlock_all = switch, false, tag = 解锁所有关卡, desc = 开启后将解锁�
 instant_clear = switch, false, tag = 直接通关, desc = 开启后进入关卡直接通关
 
 [Script]
-response if ${url} ~= /^https?:\/\/(ios-api-[a-z0-9-]+|api\d+)\.duolingo\.c(n|om)\/2023-05-23\/(batch|users\/[^\/?#]+)(?:[?#]|$)/i then script("https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/duolingo/js/duolingo-max.js", {${max_unlock}, ${xp_boost}, ${multiplier}, ${unlock_all}}) with tag="解锁Max", timeout=120, requires_body=true
+response if ${url} ~= /^https?:\/\/(ios-api-[a-z0-9-]+|api\d+)\.duolingo\.c(n|om)\/2023-05-23\/(batch|users\/[^\/?#]+)(?:[?#]|$)/i then script("https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/duolingo/js/duolingo-max.js", {${xp_boost}, ${multiplier}, ${unlock_all}}) with tag="解锁Max", timeout=120, requires_body=true
 response if ${url} ~= /^https?:\/\/(?:ios-api-[a-z0-9-]+|api\d+)\.duolingo\.c(?:n|om)\/.*\/live-ops-challenges/i then script("https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/duolingo/js/duolingo-time-modifier.js", {${timer_mins}}) with enable=${timer_switch}, tag="限时挑战时长修改", timeout=120, requires_body=true
 response if ${url} ~= /^https?:\/\/(?:ios-api-[a-z0-9-]+|api\d+|stories)\.duolingo\.c(?:n|om)\/(?:.*\/sessions|api2\/stories)/i then script("https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/duolingo/js/duolingo-clear.js") with enable=${instant_clear}, tag="直接通关(部分关卡)", timeout=120, requires_body=true
 
