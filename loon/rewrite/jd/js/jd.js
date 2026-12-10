@@ -56,7 +56,27 @@
     return hit;
   }
 
-  if (fid === "start") {
+  if (fid === "basicConfig") {
+    // 只关私有通道和三栏楼层缓存，不动 HTTPDNS 和传输加密
+    var d = obj.data;
+    if (d && typeof d === "object") {
+      if (d.JDCronet && del(d.JDCronet, ["enc_switch", "enc_businessTask"])) changed = true;
+      var ptn = d.JDPersonalTN;
+      if (ptn && ptn.TNOtherFloorPerfOptKeys) {
+        if (typeof ptn.TNOtherFloorPerfOptKeys === "object") {
+          if (ptn.TNOtherFloorPerfOptKeys.threeInOneFloorCacheOpt !== "0") { ptn.TNOtherFloorPerfOptKeys.threeInOneFloorCacheOpt = "0"; changed = true; }
+        } else if (typeof ptn.TNOtherFloorPerfOptKeys === "string" && ptn.TNOtherFloorPerfOptKeys.indexOf("threeInOneFloorCacheOpt") >= 0) {
+          try {
+            var o = JSON.parse(ptn.TNOtherFloorPerfOptKeys);
+            if (o && typeof o === "object" && o.threeInOneFloorCacheOpt !== "0") { o.threeInOneFloorCacheOpt = "0"; ptn.TNOtherFloorPerfOptKeys = JSON.stringify(o); changed = true; }
+          } catch (e) {}
+        }
+      }
+      if (d.JDMyJd && d.JDMyJd.recommendPreloadSwitchV15110 && d.JDMyJd.recommendPreloadSwitchV15110.value !== "0") {
+        d.JDMyJd.recommendPreloadSwitchV15110.value = "0"; changed = true;
+      }
+    }
+  } else if (fid === "start") {
     // 开屏广告
     if (Array.isArray(obj.images) && obj.images.length) { obj.images = []; changed = true; }
     if (Array.isArray(obj.data) && obj.data.length) { obj.data = []; changed = true; }
