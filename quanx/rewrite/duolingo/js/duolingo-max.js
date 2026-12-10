@@ -29,7 +29,6 @@ try {
                 }
             });
         }
-        userdata.subscriberLevel = 'GOLD';
     };
 
     const applyXpBoost = (userdata) => {
