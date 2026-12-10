@@ -10,6 +10,9 @@ try {
     const obj = JSON.parse($response.body);
     const now = Math.floor(Date.now() / 1000);
     const args = (typeof $argument !== 'undefined' && $argument) ? $argument : {};
+    const maxOff = (args.max_unlock === false || args.max_unlock === 'false');
+    if (maxOff && !args.xp_boost && !args.unlock_all) { $done({}); }
+    else {
 
     const applyGold = (userdata) => {
         if (!userdata.shopItems) userdata.shopItems = [];
@@ -110,6 +113,7 @@ try {
         $done({ body: JSON.stringify(obj) });
     } else {
         $done({});
+    }
     }
 } catch (e) {
     $done({});
