@@ -1,0 +1,12 @@
+#!name=京东去广告
+#!desc=去除开屏、弹窗、首页浮层 v1
+#!date=2026-12-10
+#!author=quietmodem
+#!homepage=https://github.com/quietmodem/scripts
+#!icon=https://raw.githubusercontent.com/Tartarus2014/For-own-use/refs/heads/master/Color/JD.png
+
+^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com)\/client\.action\?(?:.*&)?functionId=(?:queryPagePopWindow|babelGetGuideTips|getWidgetV\d+|stationPullService|pendant|videoRedPacket|hourOrder_entrance_bubble|discoverCorner\w*|bottomNavigationCorner\w*|cornerCarousel|getBubbleInfo|searchBoxWord)(?:&|$) url script-echo-response https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/quanx/rewrite/jd/js/jd.js
+^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com)\/(?:(?:client\.action|api)?\?(?:[^#]*&)?functionId=(?:start|welcomeHome|personinfoBusiness|basicConfig)(?:&|$)|client\.action\?$) url script-request-header https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/quanx/rewrite/jd/js/jd.js
+^https?:\/\/(?:api\.m\.jd\.com|beta-api\.m\.jd\.com)\/(?:(?:client\.action|api)?\?(?:[^#]*&)?functionId=(?:start|welcomeHome|personinfoBusiness|basicConfig)(?:&|$)|client\.action\?$) url script-response-body https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/quanx/rewrite/jd/js/jd.js
+
+hostname = api.m.jd.com, beta-api.m.jd.com

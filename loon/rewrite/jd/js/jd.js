@@ -14,6 +14,11 @@
     }
   }
   if (typeof $response === "undefined") {
+    if (/^(?:start|welcomeHome|personinfoBusiness|basicConfig)$/.test(fid) && $request.headers) {
+      var h = $request.headers;
+      ["j-e-c", "J-E-C", "j-e-h", "J-E-H", "available-dictionary", "Available-Dictionary"].forEach(function (k) { delete h[k]; });
+      return $done({ headers: h });
+    }
     if (!args.popup) return $done({});
     var LOCAL = [
       [/^(?:queryPagePopWindow|babelGetGuideTips|getWidgetV\d+|stationPullService|pendant|videoRedPacket|hourOrder_entrance_bubble|discoverCorner\w*|bottomNavigationCorner\w*)$/,
@@ -24,6 +29,7 @@
     ];
     for (var i = 0; i < LOCAL.length; i++) {
       if (LOCAL[i][0].test(fid)) {
+        if (typeof $task !== "undefined") return $done({ status: "HTTP/1.1 200 OK", headers: { "Content-Type": "application/json" }, body: LOCAL[i][1] });
         return $done({ response: { status: 200, headers: { "Content-Type": "application/json" }, body: LOCAL[i][1] } });
       }
     }
