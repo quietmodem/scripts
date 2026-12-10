@@ -1,5 +1,5 @@
 #!name=平安好车主去开屏
-#!desc=去除开屏、首页弹窗 v2
+#!desc=去除开屏 v3
 #!date=2026-12-10
 #!author=quietmodem
 #!homepage=https://github.com/quietmodem/scripts
@@ -7,7 +7,6 @@
 
 [Rewrite]
 request if ${url} ~= /^https?:\/\/iobs\.pingan\.com\.cn\/download\/icore-aops-base-dmz-prd\/(YourSystemName|icore-apps-ad)/i then reject(200)
-request if ${url} ~= /^https?:\/\/hcz-member\.pingan\.com\.cn\/micro-api\/homepage\/do\/app\/popbox\/getTopPopBox/i then reject(404)
 
 [Mitm]
-hostname = iobs.pingan.com.cn, hcz-member.pingan.com.cn
+hostname = iobs.pingan.com.cn
