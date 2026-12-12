@@ -1,5 +1,5 @@
 #!name=京东去广告
-#!desc=去除开屏、浮层，其余精简可开关 v17
+#!desc=去除开屏、浮层，其余精简可开关 v18
 #!author=Hey-sayiwanna（移植：quietmodem）
 #!date=2026-12-12
 #!icon=https://raw.githubusercontent.com/Tartarus2014/For-own-use/refs/heads/master/Color/JD.png
@@ -76,7 +76,6 @@ DOMAIN-SUFFIX,jingxi.com,DIRECT
 ^https?:\/\/(?:mars\.jd\.com\/log\/|uranus\.jd\.com\/log\/|saturn\.jd\.com\/log\/|perf(?:-lite)?\.m\.jd\.com\/app_monitor\/|ex\.m\.jd\.com\/exception_monitor\/|cactus\.jd\.com\/behavior_report|h5speed\.m\.jd\.com\/(?:v\d+|event)\/|cltm\.jd\.com\/event\/|anti-sdk-report\.m\.jd\.com\/|dsap\.jd\.com\/api\/v\d+\/websdk\/report|mllog\.jd\.com\/|policy\.jd\.com\/m\/log\/|sgm-w\.jd\.com\/h5|talos-transfer\.jd\.com\/upload) reject-dict
 
 [Script]
-http-request ^https?:\/\/pro\.m\.jd\.com\/jdpure\/ script-path=https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/jd/js/jd-pure.js, requires-body=false, timeout=10, argument=[{rm_tejia},{rm_new},{rm_wallet},{rm_popup},{rm_home},{rm_mine},{rm_recommend},{rm_cart_order},{rm_message},{rm_search},{rm_product},{rm_hours},{rm_h5},{rm_basicconfig}], tag=京东去广告设置页
 
 http-request ^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com)\/client\.action\?(?:.*&)?functionId=(?:queryPagePopWindow|babelGetGuideTips|getWidgetV\d+|stationPullService|pendant|videoRedPacket|hourOrder_entrance_bubble|discoverCorner\w*|bottomNavigationCorner\w*|cornerCarousel|getBubbleInfo|searchBoxWord|cfc_traces)(?:&|$) script-path=https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/jd/js/jd-pure.js, requires-body=false, timeout=8, argument=[{rm_popup}], tag=京东弹窗与角标本地秒空
 http-request ^https?:\/\/color\.jddj\.com\/client\.action\?(?:.*&)?functionId=search_recommendRanking(?:&|$) script-path=https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/jd/js/jd-pure.js, requires-body=false, timeout=8, argument=[{rm_popup}], tag=京东秒送搜索热榜秒空
