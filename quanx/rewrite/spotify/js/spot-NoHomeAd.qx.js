@@ -20,9 +20,21 @@
 // identified by name (e.g. "brand-ad", the video HPTO shown under the shortcuts) or by
 // their content field (20: brand ad, 21: legacy home ad). The whole section is dropped
 // and the wrapper is re-encoded; anything unexpected passes through unchanged.
+// When the "hide_podcast_recs" argument is on (default off), the podcast and video episode
+// suggestions ("Episodes to try" and similar, sections named "podcast-recs-*") are dropped
+// too, on the main feed only (home/default): the feeds behind the chips are left alone.
 
 const AD_NAME = /\|(?:brand-ad|hpto|[a-z0-9-]*-ad)$/;
 const AD_FIELDS = new Set([20, 21]);
+const PODCAST_RECS_NAME = /\|podcast-recs[^|]*$/;
+const MAIN_FEED = /\/casita\/v\d+\/home\/default(?:[?#]|$)/;
+
+function hidePodcastRecs() {
+  const value = false; // QuanX 无开关，默认关（与 Loon 默认一致）；要开改 true
+  if (value !== true) return false;
+  const url = typeof $request !== "undefined" && $request ? String($request.url || "") : "";
+  return MAIN_FEED.test(url);
+}
 
 function readVarint(buf, pos) {
   let value = 0;
@@ -67,7 +79,7 @@ function isAd(info) {
   return info !== null && (AD_NAME.test(info.name) || AD_FIELDS.has(info.contentField));
 }
 
-function stripAds(body) {
+function stripSections(body, podcastRecs) {
   // Top level: field 1 (key 0x0a) wrapping the section list.
   let r = readVarint(body, 0);
   if (r.value !== 0x0a) return null;
@@ -78,6 +90,7 @@ function stripAds(body) {
 
   const kept = [];
   let removed = 0;
+  let hidden = 0;
   let pos = listStart;
   while (pos < listEnd) {
     const itemStart = pos;
@@ -92,12 +105,15 @@ function stripAds(body) {
     if (isAd(info)) {
       removed++;
       console.log(`Spotify Home: removed section ${info.name.slice(info.name.indexOf("|") + 1)}`);
+    } else if (podcastRecs && info !== null && PODCAST_RECS_NAME.test(info.name)) {
+      hidden++;
     } else {
       kept.push(item);
     }
     pos = itemEnd;
   }
-  if (removed === 0) return null;
+  if (hidden > 0) console.log(`Spotify Home: hidden ${hidden} podcast recommendation section${hidden === 1 ? "" : "s"}`);
+  if (removed === 0 && hidden === 0) return null;
 
   const newListLen = kept.reduce((n, item) => n + item.length, 0);
   const prefix = [0x0a].concat(writeVarint(newListLen));
@@ -114,12 +130,12 @@ function stripAds(body) {
 }
 
 try {
-  const bytes = new Uint8Array($response.bodyBytes); // QuanX: binary body is in bodyBytes (ArrayBuffer), $response.body would corrupt protobuf
-  const out = stripAds(bytes);
+  const bytes = new Uint8Array($response.bodyBytes); // QuanX binary body
+  const out = stripSections(bytes, hidePodcastRecs());
   if (out) {
-    $done({ bodyBytes: out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength) }); // QuanX binary return
+    $done({ bodyBytes: out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength) });
   } else {
-    console.log("Spotify Home: no ad section found");
+    console.log("Spotify Home: nothing to remove");
     $done({});
   }
 } catch (e) {
