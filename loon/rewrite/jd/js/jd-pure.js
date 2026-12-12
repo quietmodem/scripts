@@ -26,7 +26,7 @@ function jdpure() {
 
   // 1. 开关：Surge 参数 → 京东「设置 → 去广告设置」里保存的值（优先）
   const args = { top_keep_tejia: 1, top_keep_new: 0, keep_wallet: 1, rm_popup: 1, rm_home: 1, rm_mine: 1, rm_recommend: 1, rm_cart_order: 1, rm_message: 1, rm_search: 1, rm_product: 1, rm_hours: 1, rm_h5: 1, rm_basicconfig: 1 };
-  const ARG_MAP = { "顶栏保留特价": "top_keep_tejia", "顶栏保留新品": "top_keep_new", top_keep_tejia: "top_keep_tejia", top_keep_new: "top_keep_new", "我的保留钱包": "keep_wallet", keep_wallet: "keep_wallet", rm_popup: "rm_popup", rm_home: "rm_home", rm_mine: "rm_mine", rm_recommend: "rm_recommend", rm_cart_order: "rm_cart_order", rm_message: "rm_message", rm_search: "rm_search", rm_product: "rm_product", rm_hours: "rm_hours", rm_h5: "rm_h5", rm_basicconfig: "rm_basicconfig" };
+  const ARG_MAP = { "顶栏保留特价": "top_keep_tejia", "顶栏保留新品": "top_keep_new", top_keep_tejia: "top_keep_tejia", top_keep_new: "top_keep_new", "我的保留钱包": "keep_wallet", keep_wallet: "keep_wallet", rm_tejia: "top_keep_tejia", rm_new: "top_keep_new", rm_wallet: "keep_wallet", rm_popup: "rm_popup", rm_home: "rm_home", rm_mine: "rm_mine", rm_recommend: "rm_recommend", rm_cart_order: "rm_cart_order", rm_message: "rm_message", rm_search: "rm_search", rm_product: "rm_product", rm_hours: "rm_hours", rm_h5: "rm_h5", rm_basicconfig: "rm_basicconfig" };
   const IS_LOON = typeof $loon !== "undefined";
   const IS_QX = !IS_LOON && (typeof $task !== "undefined" || (typeof $prefs !== "undefined" && typeof $persistentStore === "undefined"));
   const store = typeof $persistentStore !== "undefined" ? {
@@ -49,15 +49,15 @@ function jdpure() {
     : $done({ response: { status, headers, body: b } });
   const readStore = (k) => { try { return store ? store.read(k) : null; } catch (_) { return null; } };
   const writeStore = (v, k) => { try { if (store) store.write(v, k); } catch (_) {} };
+  const INVERT = { rm_tejia: 1, rm_new: 1, rm_wallet: 1 };
   const applyArgVal = (rawK, rawV) => {
     const key = ARG_MAP[rawK];
     if (!key || rawV === undefined || rawV === null || rawV === "") return;
-    if (typeof rawV === "boolean") { args[key] = rawV ? 1 : 0; return; }
+    if (typeof rawV === "boolean") { args[key] = (INVERT[rawK] ? !rawV : rawV) ? 1 : 0; return; }
     const s = String(rawV).trim();
     if (!s || s.startsWith("{{{")) return;
-    if (s === "true") { args[key] = 1; return; }
-    if (s === "false") { args[key] = 0; return; }
-    args[key] = Number(s) ? 1 : 0;
+    let v = s === "true" ? 1 : s === "false" ? 0 : (Number(s) ? 1 : 0);
+    args[key] = INVERT[rawK] ? (v ? 0 : 1) : v;
   };
   if (typeof $argument === "object" && $argument !== null) {
     for (const k of Object.keys($argument)) applyArgVal(k, $argument[k]);

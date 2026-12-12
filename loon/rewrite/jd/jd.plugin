@@ -1,13 +1,13 @@
 #!name=京东去广告
-#!desc=去除开屏、浮层，其余精简可开关 v16
+#!desc=去除开屏、浮层，其余精简可开关 v17
 #!author=Hey-sayiwanna（移植：quietmodem）
 #!date=2026-12-12
 #!icon=https://raw.githubusercontent.com/Tartarus2014/For-own-use/refs/heads/master/Color/JD.png
 
 [Argument]
-top_keep_tejia = switch,true,tag=首页顶栏保留「特价」,desc=关闭后移除首页顶栏「特价」标签页（京东「我的 → 设置 → 去广告设置」里保存的设置优先）
-top_keep_new = switch,false,tag=首页顶栏保留「新品」,desc=开启后在首页顶栏加上「新品」标签页
-keep_wallet = switch,true,tag=「我的」页保留钱包,desc=开启后保留钱包栏（含京东服务三合一楼层）
+rm_tejia = switch,false,tag=去除首页顶栏「特价」,desc=开=去除，关=保留
+rm_new = switch,true,tag=去除首页顶栏「新品」,desc=开=去除，关=保留
+rm_wallet = switch,false,tag=去除「我的」页钱包,desc=开=去除，关=保留（含京东服务三合一楼层）
 rm_popup = switch,true,tag=去除弹窗角标,desc=开=去除，关=保留
 rm_home = switch,true,tag=去除首页图标顶栏精简,desc=开=去除，关=保留（浮层始终去除）
 rm_mine = switch,true,tag=去除我的页面推广,desc=开=去除，关=保留
@@ -76,13 +76,13 @@ DOMAIN-SUFFIX,jingxi.com,DIRECT
 ^https?:\/\/(?:mars\.jd\.com\/log\/|uranus\.jd\.com\/log\/|saturn\.jd\.com\/log\/|perf(?:-lite)?\.m\.jd\.com\/app_monitor\/|ex\.m\.jd\.com\/exception_monitor\/|cactus\.jd\.com\/behavior_report|h5speed\.m\.jd\.com\/(?:v\d+|event)\/|cltm\.jd\.com\/event\/|anti-sdk-report\.m\.jd\.com\/|dsap\.jd\.com\/api\/v\d+\/websdk\/report|mllog\.jd\.com\/|policy\.jd\.com\/m\/log\/|sgm-w\.jd\.com\/h5|talos-transfer\.jd\.com\/upload) reject-dict
 
 [Script]
-http-request ^https?:\/\/pro\.m\.jd\.com\/jdpure\/ script-path=https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/jd/js/jd-pure.js, requires-body=false, timeout=10, argument=[{top_keep_tejia},{top_keep_new},{keep_wallet},{rm_popup},{rm_home},{rm_mine},{rm_recommend},{rm_cart_order},{rm_message},{rm_search},{rm_product},{rm_hours},{rm_h5},{rm_basicconfig}], tag=京东去广告设置页
+http-request ^https?:\/\/pro\.m\.jd\.com\/jdpure\/ script-path=https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/jd/js/jd-pure.js, requires-body=false, timeout=10, argument=[{rm_tejia},{rm_new},{rm_wallet},{rm_popup},{rm_home},{rm_mine},{rm_recommend},{rm_cart_order},{rm_message},{rm_search},{rm_product},{rm_hours},{rm_h5},{rm_basicconfig}], tag=京东去广告设置页
 
 http-request ^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com)\/client\.action\?(?:.*&)?functionId=(?:queryPagePopWindow|babelGetGuideTips|getWidgetV\d+|stationPullService|pendant|videoRedPacket|hourOrder_entrance_bubble|discoverCorner\w*|bottomNavigationCorner\w*|cornerCarousel|getBubbleInfo|searchBoxWord|cfc_traces)(?:&|$) script-path=https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/jd/js/jd-pure.js, requires-body=false, timeout=8, argument=[{rm_popup}], tag=京东弹窗与角标本地秒空
 http-request ^https?:\/\/color\.jddj\.com\/client\.action\?(?:.*&)?functionId=search_recommendRanking(?:&|$) script-path=https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/jd/js/jd-pure.js, requires-body=false, timeout=8, argument=[{rm_popup}], tag=京东秒送搜索热榜秒空
 
-http-response ^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/(?:client\.action|api)?\?(?:[^#]*&)?functionId=(?:basicConfig|start|welcomeHome|personinfoBusiness|myOrderInfo|deliverLayer|orderTrackBusiness|getTabHomeInfo|queryFloorDataForColor|hours_home|hours_feeds_\d+|hours_feeds_page|wmHome|dp\w*|dianping\w*|uniformRecommend\w*|payFinish\w*|getPayFinish\w*|queryMessages\w*|accountButtonV714|msgConfig|cart|qryAppBabelFloors|queryUpgradeMultiTab|myjdSetBusiness|jdDiscoveryFloorWithList|videoHb_newCustomerHbLayer|hotSearchTerms|wareBusiness|queryWechatDomainActivity_jsf)(?:&|$) script-path=https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/jd/js/jd-pure.js, requires-body=true, timeout=10, argument=[{top_keep_tejia},{top_keep_new},{keep_wallet},{rm_popup},{rm_home},{rm_mine},{rm_recommend},{rm_cart_order},{rm_message},{rm_search},{rm_product},{rm_hours},{rm_h5},{rm_basicconfig}], tag=京东核心页面净化
-http-response ^https?:\/\/(?:pro|h5static)\.m\.jd\.com\/mall\/active\/(?:3qiRpDyYgnnYFbuzuTatBgbKdtFr|3ejBfFZtaQMQ4RYpBxHekmm9vyrs)\/ script-path=https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/jd/js/jd-pure.js, requires-body=true, timeout=10, argument=[{top_keep_tejia},{top_keep_new},{keep_wallet},{rm_popup},{rm_home},{rm_mine},{rm_recommend},{rm_cart_order},{rm_message},{rm_search},{rm_product},{rm_hours},{rm_h5},{rm_basicconfig}], tag=京东活动页净化
+http-response ^https?:\/\/(?:(?:beta-)?api\.m\.jd\.com|api-ai\.jd\.com|color\.jddj\.com)\/(?:client\.action|api)?\?(?:[^#]*&)?functionId=(?:basicConfig|start|welcomeHome|personinfoBusiness|myOrderInfo|deliverLayer|orderTrackBusiness|getTabHomeInfo|queryFloorDataForColor|hours_home|hours_feeds_\d+|hours_feeds_page|wmHome|dp\w*|dianping\w*|uniformRecommend\w*|payFinish\w*|getPayFinish\w*|queryMessages\w*|accountButtonV714|msgConfig|cart|qryAppBabelFloors|queryUpgradeMultiTab|myjdSetBusiness|jdDiscoveryFloorWithList|videoHb_newCustomerHbLayer|hotSearchTerms|wareBusiness|queryWechatDomainActivity_jsf)(?:&|$) script-path=https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/jd/js/jd-pure.js, requires-body=true, timeout=10, argument=[{rm_tejia},{rm_new},{rm_wallet},{rm_popup},{rm_home},{rm_mine},{rm_recommend},{rm_cart_order},{rm_message},{rm_search},{rm_product},{rm_hours},{rm_h5},{rm_basicconfig}], tag=京东核心页面净化
+http-response ^https?:\/\/(?:pro|h5static)\.m\.jd\.com\/mall\/active\/(?:3qiRpDyYgnnYFbuzuTatBgbKdtFr|3ejBfFZtaQMQ4RYpBxHekmm9vyrs)\/ script-path=https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/jd/js/jd-pure.js, requires-body=true, timeout=10, argument=[{rm_tejia},{rm_new},{rm_wallet},{rm_popup},{rm_home},{rm_mine},{rm_recommend},{rm_cart_order},{rm_message},{rm_search},{rm_product},{rm_hours},{rm_h5},{rm_basicconfig}], tag=京东活动页净化
 
 [Host]
 *.jddebug.com = 0.0.0.0
