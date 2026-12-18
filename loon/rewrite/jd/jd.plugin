@@ -1,7 +1,7 @@
 #!name=京东去广告
-#!desc=去除开屏、浮层，其余精简可开关 v20
+#!desc=去除开屏、浮层，其余精简可开关 v21
 #!author=Hey-sayiwanna（移植：quietmodem）
-#!date=2026-12-16
+#!date=2026-12-18
 #!icon=https://raw.githubusercontent.com/Tartarus2014/For-own-use/refs/heads/master/Color/JD.png
 
 [Argument]
