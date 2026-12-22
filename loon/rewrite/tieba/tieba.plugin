@@ -1,0 +1,52 @@
+#!name=贴吧去广告
+#!desc=开屏/信息流广告去除，界面精简可开关 v1
+#!author=nekosayax（移植：quietmodem）
+#!date=2026-12-22
+#!icon=https://raw.githubusercontent.com/nekosayax/TiebaLite/main/icon/tieba.png
+#!loon_version=3.5.1(983)
+
+[Argument]
+rm_video = switch,true,tag=去除推荐页视频帖,desc=开=去除，关=保留
+rm_top_material = switch,true,tag=去除首页顶栏有料,desc=开=去除，关=保留
+rm_top_live = switch,true,tag=去除首页顶栏直播,desc=开=去除，关=保留
+rm_search_word = switch,true,tag=去除搜索框热词,desc=开=去除，关=保留
+rm_rank = switch,true,tag=去除搜索页热榜,desc=开=去除，关=保留
+rm_quick = switch,true,tag=去除搜索页快捷访问,desc=开=去除，关=保留
+rm_search_hot = switch,true,tag=去除搜索结果页实时热点,desc=开=去除，关=保留
+rm_guess = switch,true,tag=去除搜索结果页猜你还想搜,desc=开=去除，关=保留
+rm_related_user = switch,true,tag=去除搜索结果页相关用户,desc=开=去除，关=保留
+rm_miniapp = switch,true,tag=去除搜索结果页小应用,desc=开=去除，关=保留
+rm_bang = switch,true,tag=去除进吧页吧单来袭,desc=开=去除，关=保留
+rm_forum_head = switch,true,tag=去除吧主页聊天频道与标签,desc=开=去除，关=保留
+rm_rec_forum = switch,true,tag=去除吧内热门吧推荐,desc=开=去除，关=保留
+rm_hot_topic = switch,true,tag=去除吧内热点,desc=开=去除，关=保留
+rm_hot_discuss = switch,true,tag=去除吧内吧友热议,desc=开=去除，关=保留
+rm_daily_topic = switch,true,tag=去除吧内每日话题,desc=开=去除，关=保留
+rm_aux = switch,true,tag=去除我的页辅助功能,desc=开=去除，关=保留
+rm_profile_promo = switch,true,tag=去除我的页推广入口,desc=开=去除，关=保留
+rm_common_func = switch,true,tag=去除我的页常用功能,desc=开=去除，关=保留
+rm_sidebar_promo = switch,true,tag=去除侧栏推广入口,desc=开=去除，关=保留
+rm_sidebar_tools = switch,true,tag=去除侧栏社区工具,desc=开=去除，关=保留
+rm_sidebar_assets = switch,true,tag=去除侧栏社区资产,desc=开=去除，关=保留
+rm_sidebar_leisure = switch,true,tag=去除侧栏休闲娱乐,desc=开=去除，关=保留
+
+[Rule]
+DOMAIN,180.76.76.200,REJECT-DROP
+IP-CIDR,180.76.76.200/32,REJECT-DROP,no-resolve
+
+[Rewrite]
+response if ${url} ~= /^https?:\/\/(?:tiebac|c\.tieba)\.baidu\.com\/c\/f\/ad\/getSplashAd$/ then response.json.jq("if .error_code == 0 then .error_code = 2230209 | .data = null end")
+response if ${url} ~= /^https?:\/\/(?:tiebac|c\.tieba)\.baidu\.com\/tiebaads\/commonbatch\?[^#]*adcmd=/ then response.json.jq("if .error_code == 0 and (.res.ad | type) == \"array\" and (.res.ad | length) > 0 then .res.ad = [] end")
+response if ${url} ~= /^https?:\/\/(?:tiebac|c\.tieba)\.baidu\.com\/c\/f\/pb\/picpage$/ then response.json.jq("if (.recom_live_list | type) == \"array\" and (.recom_live_list | length) > 0 then .recom_live_list = [] end")
+response if ${url} ~= /^https?:\/\/(?:tiebac|c\.tieba)\.baidu\.com\/c\/f\/frs\/page$/ then response.json.jq("(if (.live_fuse_forum | type) == \"array\" and (.live_fuse_forum | length) > 0 then .live_fuse_forum = [] end) | (if .activityhead.is_ad then .activityhead = {} end) | (if (.thread_list | type) == \"array\" and (.thread_list | length) > 0 then .thread_list |= map(select(.ala_info? == null)) end) | (if (.forum.banner_list.app | type) == \"array\" then .forum.banner_list.app |= map(if (.goods_info | type) == \"array\" and (.goods_info | length) > 0 then .goods_info = [] end) end)")
+response if ${url} ~= /^https?:\/\/(?:tiebac|c\.tieba)\.baidu\.com\/c\/f\/frs\/threadlist$/ then response.json.jq("if (.banner_list.app | type) == \"array\" then .banner_list.app |= map(if (.goods_info | type) == \"array\" and (.goods_info | length) > 0 then .goods_info = [] end) end")
+response if ${url} ~= /^https?:\/\/(?:tiebac|c\.tieba)\.baidu\.com\/c\/f\/pb\/page$/ then response.json.jq("(if .recom_ala_info.live_id then .recom_ala_info = null end) | (if (.post_list | type) == \"array\" and (.post_list | length) > 0 then .post_list |= map(if .outer_item then .outer_item = null end) end) | (if (.banner_list.app | type) == \"array\" then .banner_list.app |= map(if (.goods_info | type) == \"array\" and (.goods_info | length) > 0 then .goods_info = [] end) end) | (if (.banner_list.pb_banner_ad.goods_info | type) == \"array\" and (.banner_list.pb_banner_ad.goods_info | length) > 0 then .banner_list.pb_banner_ad.goods_info = [] end)")
+response if ${url} ~= /^https?:\/\/(?:tiebac|c\.tieba)\.baidu\.com\/c\/f\/excellent\/personalized$/ then response.json.jq("(if (.banner_list.app | type) == \"array\" then .banner_list.app |= map(if (.goods_info | type) == \"array\" and (.goods_info | length) > 0 then .goods_info = [] end) end) | (if (.thread_list | type) == \"array\" and (.thread_list | length) > 0 then .thread_list |= map(select(.ala_info? == null)) end) | (if .live_answer then .live_answer = null end)")
+response if ${url} ~= /^https?:\/\/(?:tiebac|c\.tieba)\.baidu\.com\/c\/f\/frs\/generalTabList$/ then response.json.jq("if (.app_list | type) == \"array\" then .app_list |= map(if (.goods_info | type) == \"array\" and (.goods_info | length) > 0 then .goods_info = [] end) end")
+
+[Script]
+response if ${url} ~= /^https?:\/\/(?:(?:tiebac|c\.tieba)\.baidu\.com\/c\/s\/sync$|tiebac\.baidu\.com\/(?:c\/u\/user\/profile|c\/f\/sidebar\/home|c\/(?:f\/(?:search\/discover|frs\/frsBottom|forum\/forumGuide)))|tieba\.baidu\.com\/(?:mo\/q\/search\/(?:startPage|getRankList|multsearch)\?|c\/f\/(?:forum\/(?:gethistoryforum|getForumAlbum)|search\/discover)))/ then script("https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/tieba/js/tieba-settings.js", {${rm_video}, ${rm_top_material}, ${rm_top_live}, ${rm_search_word}, ${rm_rank}, ${rm_quick}, ${rm_search_hot}, ${rm_guess}, ${rm_related_user}, ${rm_miniapp}, ${rm_bang}, ${rm_forum_head}, ${rm_rec_forum}, ${rm_hot_topic}, ${rm_hot_discuss}, ${rm_daily_topic}, ${rm_aux}, ${rm_profile_promo}, ${rm_common_func}, ${rm_sidebar_promo}, ${rm_sidebar_tools}, ${rm_sidebar_assets}, ${rm_sidebar_leisure}}) with tag="tieba-settings", requires_body=true
+response if ${url} ~= /^https?:\/\/(?:tiebac|c\.tieba)\.baidu\.com\/c\/(?:b\/ad\/adBid|f\/(?:frs\/(?:page|threadlist|generalTabList)|ad\/getFeedAd|pb\/page|excellent\/personalized))\?cmd/ then script("https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/tieba/js/tieba-proto.js", {${rm_video}, ${rm_rec_forum}, ${rm_hot_topic}, ${rm_hot_discuss}, ${rm_daily_topic}}) with tag="tieba-proto", requires_body=true, binary_body_mode=true
+
+[MitM]
+hostname = tiebac.baidu.com, c.tieba.baidu.com, tieba.baidu.com
