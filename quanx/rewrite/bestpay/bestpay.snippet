@@ -1,0 +1,9 @@
+#!name=翼支付去开屏
+#!desc=去除开屏 v1
+#!author=chaoscard（移植：quietmodem）
+#!date=2026-12-22
+#!icon=https://raw.githubusercontent.com/chaoscard/proxyrules/master/bestpay.png
+
+^https?:\/\/mapi-app\.bestpay\.com\.cn\/gapi\/appClient\/noEnc\/unionOpenAds url reject-200
+
+hostname = mapi-app.bestpay.com.cn
