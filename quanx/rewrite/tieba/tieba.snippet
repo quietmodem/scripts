@@ -1,0 +1,15 @@
+#!name=贴吧去广告
+#!desc=开屏/信息流广告去除，界面精简 v1
+#!author=nekosayax（移植：quietmodem）
+#!date=2026-12-22
+#!icon=https://raw.githubusercontent.com/nekosayax/TiebaLite/main/icon/tieba.png
+
+host, 180.76.76.200, reject
+
+^https?:\/\/(?:tiebac|c\.tieba)\.baidu\.com\/(?:c\/f\/(?:ad\/getSplashAd|pb\/picpage|frs\/(?:page|threadlist|generalTabList)|pb\/page|excellent\/personalized)$|tiebaads\/commonbatch\?[^#]*adcmd=) url script-response-body https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/quanx/rewrite/tieba/js/tieba-json.js
+
+^https?:\/\/(?:(?:tiebac|c\.tieba)\.baidu\.com\/c\/s\/sync$|tiebac\.baidu\.com\/(?:c\/u\/user\/profile|c\/f\/sidebar\/home|c\/(?:f\/(?:search\/discover|frs\/frsBottom|forum\/forumGuide)))|tieba\.baidu\.com\/(?:mo\/q\/search\/(?:startPage|getRankList|multsearch)\?|c\/f\/(?:forum\/(?:gethistoryforum|getForumAlbum)|search\/discover))) url script-response-body https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/quanx/rewrite/tieba/js/tieba-settings.js
+
+^https?:\/\/(?:tiebac|c\.tieba)\.baidu\.com\/c\/(?:b\/ad\/adBid|f\/(?:frs\/(?:page|threadlist|generalTabList)|ad\/getFeedAd|pb\/page|excellent\/personalized))\?cmd url script-response-body https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/quanx/rewrite/tieba/js/tieba-proto.js
+
+hostname = tiebac.baidu.com, c.tieba.baidu.com, tieba.baidu.com
