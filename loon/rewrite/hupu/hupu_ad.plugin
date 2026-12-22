@@ -1,31 +1,40 @@
-#!name=虎扑开屏不白屏
-
-#!desc=goblin 开屏广告 mock 空广告，避免 REJECT 干等
-
-#!date=2026-12-10
-
+#!name=虎扑去广告
+#!desc=开屏 mock 秒过，信息流/我的页/比赛页/搜索等精简可开关 v1
+#!author=LHC（移植：quietmodem）
+#!date=2026-12-22
 #!icon=https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/Hupu.png
-
 #!loon_version=3.5.1(978)
 
-#来源于“广告必须死”tg群
-
-#!arg=
-
-
+[Argument]
+rm_popup = switch,true,tag=去除激励免广告弹窗,desc=开=去除，关=保留
+rm_feed = switch,true,tag=去除信息流广告位,desc=开=去除，关=保留
+rm_topic = switch,true,tag=去除专区顶部运营横幅,desc=开=去除，关=保留
+rm_mine = switch,true,tag=去除我的页推广,desc=开=去除，关=保留
+rm_news = switch,true,tag=去除新闻流AI工坊伪装帖,desc=开=去除，关=保留
+rm_match = switch,true,tag=去除比赛页预测情报指数游戏tab,desc=开=去除，关=保留
+rm_home = switch,true,tag=去除首页游戏运营位,desc=开=去除，关=保留（主队移到数据/积分榜之前）
+rm_search = switch,true,tag=去除搜索提示词与榜单,desc=开=去除，关=保留
 
 [Rule]
-
 DOMAIN-SUFFIX,goblin.hupu.com,DIRECT
-
-
+DOMAIN-SUFFIX,pangolin-sdk-toutiao1.com,REJECT
+DOMAIN-SUFFIX,pglstatp-toutiao.com,REJECT
+DOMAIN-SUFFIX,snssdk.com,REJECT
+DOMAIN,mon.zijieapi.com,REJECT
+DOMAIN,log.zijieapi.com,REJECT
+DOMAIN-SUFFIX,volceapplog.com,REJECT
+DOMAIN-SUFFIX,ctobsnssdk.com,REJECT
+DOMAIN,apmplus.volces.com,REJECT
+DOMAIN,sdk.e.qq.com,REJECT
+DOMAIN,sdkquic.e.qq.com,REJECT
+DOMAIN-SUFFIX,umeng.com,REJECT
+DOMAIN,lamps-api.hoorahgo.com,REJECT
 
 [Rewrite]
-
 response if ${url} ~= /^https?:\/\/goblin\.hupu\.com\/\d+\/[\d.]+\/interfaceAd\/getOther/ then response.body.mock("json", `{"ad_code":-41,"show_type":0,"ads":[]}`, 200)
 
-
+[Script]
+http-response ^https?:\/\/(goblin\.hupu\.com\/.*\/reward-free-ad\/popup|bbs\.mobileapi\.hupu\.com\/.*\/(bbsallapi\/recommend\/v2\/getRecommendList|topics\/getTopicThreads|topics\/[0-9]+(\?|$)|bbsallapi\/lego\/data|bbsrankapi\/bff\/v1\/rating\/list)|fairy\.mobileapi\.hupu\.com\/gallery\/getmod2|games\.mobileapi\.hupu\.com\/.*\/(bplcommentapi\/bpl\/user\/score\/userspace\/score\/v2\/detail|basketballapi\/news\/(recommendNewsCommonList|newsCommonList)|bplbffapi\/device\/v1\/nav\/content|search\/v2\/hintkeylist)|match-api\.hupu\.com\/.*\/matchallapi\/liveTabList) script-path=https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/hupu/js/hupu.js, requires-body=true, timeout=10, argument=[{rm_popup},{rm_feed},{rm_topic},{rm_mine},{rm_news},{rm_match},{rm_home},{rm_search}], tag=虎扑界面净化
 
 [MITM]
-
-hostname = goblin.hupu.com
+hostname = goblin.hupu.com, bbs.mobileapi.hupu.com, fairy.mobileapi.hupu.com, games.mobileapi.hupu.com, match-api.hupu.com
