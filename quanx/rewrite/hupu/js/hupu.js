@@ -47,6 +47,16 @@ try {
       });
       if (kept.length !== items.length) { obj.result.newsCommonItems = kept; ch = true; }
     }
+  } else if (/\/buffer\/hotList/.test(url) && args.rm_news) {
+    const items = obj.result && obj.result.data;
+    if (Array.isArray(items)) {
+      const kept = items.filter((it) => {
+        if (!it) return false;
+        const t = it.type, dt = it.data && it.data.type, xid = String(it.xid || "");
+        return t !== "aigameforge" && dt !== "aigameforge" && !xid.startsWith("aigameforge");
+      });
+      if (kept.length !== items.length) { obj.result.data = kept; ch = true; }
+    }
   } else if (/\/matchallapi\/liveTabList/.test(url) && args.rm_match) {
     const r = obj.result || {};
     if (Array.isArray(r.categoryList)) {

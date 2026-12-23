@@ -1,7 +1,7 @@
 #!name=虎扑去广告
-#!desc=开屏 mock 秒过，信息流/我的页/比赛页/搜索等精简 v1
+#!desc=开屏 mock 秒过，信息流/我的页/比赛页/搜索等精简 v2
 #!author=LHC（移植：quietmodem）
-#!date=2026-12-22
+#!date=2026-12-23
 #!icon=https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/apps/Hupu.png
 
 host-suffix, goblin.hupu.com, direct
@@ -20,6 +20,6 @@ host, lamps-api.hoorahgo.com, reject
 
 ^https?:\/\/goblin\.hupu\.com\/\d+\/[\d.]+\/interfaceAd\/getOther url script-echo-response https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/quanx/rewrite/hupu/js/hupu_mock.js
 
-^https?:\/\/(goblin\.hupu\.com\/.*\/reward-free-ad\/popup|bbs\.mobileapi\.hupu\.com\/.*\/(bbsallapi\/recommend\/v2\/getRecommendList|topics\/getTopicThreads|topics\/[0-9]+(\?|$)|bbsallapi\/lego\/data|bbsrankapi\/bff\/v1\/rating\/list)|fairy\.mobileapi\.hupu\.com\/gallery\/getmod2|games\.mobileapi\.hupu\.com\/.*\/(bplcommentapi\/bpl\/user\/score\/userspace\/score\/v2\/detail|basketballapi\/news\/(recommendNewsCommonList|newsCommonList)|bplbffapi\/device\/v1\/nav\/content|search\/v2\/hintkeylist)|match-api\.hupu\.com\/.*\/matchallapi\/liveTabList) url script-response-body https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/quanx/rewrite/hupu/js/hupu.js
+^https?:\/\/(goblin\.hupu\.com\/.*\/reward-free-ad\/popup|bbs\.mobileapi\.hupu\.com\/.*\/(bbsallapi\/recommend\/v2\/getRecommendList|topics\/getTopicThreads|topics\/[0-9]+(\?|$)|bbsallapi\/lego\/data|bbsrankapi\/bff\/v1\/rating\/list)|fairy\.mobileapi\.hupu\.com\/gallery\/getmod2|games\.mobileapi\.hupu\.com\/.*\/(bplcommentapi\/bpl\/user\/score\/userspace\/score\/v2\/detail|basketballapi\/news\/(recommendNewsCommonList|newsCommonList)|bplbffapi\/device\/v1\/nav\/content|search\/v2\/hintkeylist|buffer\/hotList)|match-api\.hupu\.com\/.*\/matchallapi\/liveTabList) url script-response-body https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/quanx/rewrite/hupu/js/hupu.js
 
 hostname = goblin.hupu.com, bbs.mobileapi.hupu.com, fairy.mobileapi.hupu.com, games.mobileapi.hupu.com, match-api.hupu.com
