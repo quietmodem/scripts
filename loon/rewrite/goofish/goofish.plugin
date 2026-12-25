@@ -1,5 +1,5 @@
 #!name=闲鱼去广告
-#!desc=开屏/首页/搜索/我的页面净化，AI入口去除 v2
+#!desc=开屏/首页/搜索/我的页面净化，AI入口去除 v3
 #!author=Hey-sayiwanna, ddgksf2013（移植：quietmodem）
 #!homepage = https://github.com/Hey-sayiwanna/Surge-Modules
 #!system = iOS,iPadOS
@@ -7,6 +7,11 @@
 #!tag = 去广告
 #!date=2026-12-25
 #!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7a/a8/d9/7aa8d9a1-d2d0-4acd-9635-8dec08db4182/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg
+
+[Argument]
+rm_splash = switch,true,tag=去除开屏广告
+rm_feed = switch,true,tag=去除信息流广告
+rm_ai = switch,true,tag=去除AI入口
 
 [Rule]
 # 1. 核心 MTOP 网关域名置顶阻断 QUIC 与 443 非 HTTPS 私有协议
@@ -47,9 +52,9 @@ IP-CIDR,59.82.121.221/32,REJECT-NO-DROP,no-resolve
 ^https?:\/\/(?:g-)?acs\.m\.goofish\.com\/gw\/mtop\.(?:idle\.idleadv\.scene\.restore|idle\.mini\.game\.recommend\.user\.profile)\/ mock-response-body data-type=text data="{\"api\":\"\",\"data\":{},\"ret\":[\"SUCCESS::调用成功\"],\"v\":\"1.0\"}" status-code=200
 
 # 墨鱼版补充
-request if ${url} ~= /^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop.*splash\.ads/i then reject(200)
+request if ${url} ~= /^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop.*splash\.ads/i && ${rm_splash} == true then reject(200)
 request if ${url} ~= /^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop.idle.ad.expose/i then reject(200)
-response if ${url} ~= /^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop.taobao.idle.item.recommend/i && ${response.status} == 200 then response.json.jq(`.data.cardList |= map(select(.cardData.bizType != "mamaAD"))`)
+response if ${url} ~= /^https?:\/\/(g-)?acs\.m\.goofish\.com\/gw\/mtop.taobao.idle.item.recommend/i && ${response.status} == 200 && ${rm_feed} == true then response.json.jq(`.data.cardList |= map(select(.cardData.bizType != "mamaAD"))`)
 
 [Script]
 http-response ^http:\/\/[a-zA-Z0-9_-]+(\.[a-zA-Z0-9_-]+){1,4}(:\d+)?\/amdc\/mobileDispatch script-path=https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/goofish/js/amdc.js, requires-body=true, tag=AMDC处理
