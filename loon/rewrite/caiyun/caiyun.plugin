@@ -1,0 +1,20 @@
+#!name=彩云天气去广告
+#!desc=拦截开屏广告与追踪，精简首页/发现页/搜索推荐 v1
+#!author=Zeaphyou（移植：quietmodem）
+#!date=2026-12-25
+#!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/88/e8/d9/88e8d91c-3704-57db-a8b0-8a0dcebdefe9/AppIcon-free-0-0-1x_U007epad-0-1-0-0-85-220.png/512x512bb.jpg
+#!loon_version=3.5.1(978)
+
+[Rule]
+DOMAIN,ad.cyapi.cn,REJECT-NO-DROP
+DOMAIN,ad.caiyunapp.com,REJECT-NO-DROP
+DOMAIN,abyss.cyapi.cn,REJECT-NO-DROP
+DOMAIN,gather.colorfulclouds.net,REJECT-NO-DROP
+
+[Rewrite]
+response if ${url} ~= /https?://starplucker\.cyapi\.cn/v\d+/operation/(?:homefeatures|banners)/?(?:\?|$)/i && ${response.status} == 200 then response.json.jq(`if type == "object" and (.data | type) == "array" and ((has("status") | not) or (.status | IN("ok","success",0,200))) and ([.code,.errcode,.error_code,.errno] | all(. == null or IN(0,"0",200,"200"))) and (.error | not) then .data = [] else . end`)
+response if ${url} ~= /https?://starplucker\.cyapi\.cn/v\d+/config/?(?:\?|$)/i && ${response.status} == 200 then response.json.jq(`if type == "object" then del(.search_suggestions) | reduce ["pic_page_card_orders","map_page_card_orders"][] as $k (.; if (.[$k] | type) == "array" then .[$k] |= map(select((if type == "object" then .name else null end) | if type == "string" then test("^(A[0-9]+|C01)([^a-zA-Z0-9]|$)") | not else true end)) else . end) else . end`)
+response if ${url} ~= /https?://(?:wrapper\.cyapi\.cn|api\.caiyunapp\.com|cdn-w\.caiyunapp\.com)/v\d+/activity/?\?(?:[^#&]*&)*type_id=A03(?:&|$)/i && ${response.status} == 200 then response.json.jq(`if type == "object" and (.activities | type) == "array" then .activities |= map(if type == "object" and .type == "tabbar" and .feature == true then .feature = false else . end) else . end`)
+
+[Mitm]
+hostname = starplucker.cyapi.cn, wrapper.cyapi.cn, api.caiyunapp.com, cdn-w.caiyunapp.com
