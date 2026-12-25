@@ -12,17 +12,26 @@ rm_taxi = switch,true,tag=去除打车页推广
 rm_mine = switch,true,tag=精简我的页面
 
 [Rule]
+# 阿里平台广告（原版按高德 UA 拦，Loon 规则为域名全拦）
 DOMAIN,amdc.m.taobao.com,REJECT
 
 [Rewrite]
+# 开屏广告
 response if ${rm_splash} == true and ${url} ~= /^https:\/\/amap-aos-info-nogw\.amap\.com\/ws\/aos\/alimama\/splash_screen_rt/ then response.body.mock("json", `{}`, 200)
+# 首页底部ai、探索ai分析 / 导航路线详情底部的附近推荐
 response if ${rm_home} == true and ${url} ~= /^https:\/\/ai\.amap\.com\/v1\/ai_rec\/(home_qs|nav_start)/ then response.body.mock("json", `{}`, 200)
+# 首页地图定位标识路线建议
 response if ${rm_home} == true and ${url} ~= /^https:\/\/render\.amap\.com\/ws\/render\/api\/data/ then response.body.mock("json", `{}`, 200)
+# 首页地图顶部横幅通知过滤
 response if ${rm_home} == true and ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/faas\/amap-navigation\/main-page-assets/ then response.body.mock("json", `{}`, 200)
+# 订单页详情底部目的地附近好店推荐 / 搜索结果列表广告 / 搜索结果建议 / 导航路线详情页底部签到推荐
 response if ${rm_search} == true and ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/(info_bff\/rankingCard|shield\/search_business\/process\/marketingOperationStructured|shield\/search_poi\/tips_adv|aos\/activity\/bus\/sign\/task)/ then response.body.mock("json", `{}`, 200)
+# 打车页面底部推广 / 订单页详情打车服务评价 / 支付宝推广横幅 / 问题反馈 / 打车广告 / 驾车导航打车推广 / 公共交通顺风车推广
 response if ${rm_taxi} == true and ${url} ~= /^https:\/\/m5-zb\.amap\.com\/ws\/(promotion-web\/resource\/home|boss\/order\/car\/remark\/satisfactionConf|boss\/pay\/web\/paySuccess\/info\/request|boss\/order\/car\/feedback\/get_card_questions|fluorite\/resource|boss\/transportation\/diversion\/resource\/(driving|bus_only_refresh))/ then response.body.mock("json", `{}`, 200)
+# 驾车导航路线打车推广
 response if ${rm_taxi} == true and ${url} ~= /^https:\/\/m5\.amap\.com\/ws\/aos_public_travel\/recommend_plan/ then response.body.mock("json", `{}`, 200)
 
+# 订单页详情底部广告 / 首页搜索框提示 / 开屏广告 / 我的页面精简 / 首页地图图层推广 / 打车页面图标菜单 / 搜索目的地详情广告 / 搜索结果列表 / 酒店页面广告
 [Script]
 http-response ^https:\/\/(m5-zb\.amap\.com\/ws\/(promotion-web\/resource($|\?)|boss\/car\/order\/content_info)|m5\.amap\.com\/ws\/(shield\/(scene\/recommend|dsp\/profile\/index\/nodefaasv3|search_poi\/search\/sp)|valueadded\/alimama\/splash_screen|faas\/amap-navigation\/main-page-aiqs|info_bff\/tradeUnionPortal)|info\.amap\.com\/ws\/shield\/search\/poi\/detail) script-path=https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/amap/js/amap.js, requires-body=true, timeout=10, argument=[{rm_splash},{rm_home},{rm_search},{rm_taxi},{rm_mine}], tag=高德界面净化
 
