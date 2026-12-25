@@ -207,8 +207,6 @@ request if ${url} ~= /https:\/\/ucmp\.sf-express\.com\/proxy\/esgcempcore\/membe
 request if ${url} ~= /https:\/\/as\.xiaojukeji\.com\/ep\/as\/conf\?ns=daijia-front&name=/i then reject_dict(200)
 request if ${url} ~= /https:\/\/daijia\.kuaidadi\.com\/gateway\?api=prado\.cms\.delivery\.batch&apiVe/i then reject_dict(200)
 
-# ^https:\/\/mcsp\.cloudpnr\.com\/api\/miniapp\/popular\/T_MINIAPP$ response-body-json-del data
-# ^https:\/\/saas-ad\.cloudpnr\.com\/huifuad-base-api\/api\/tactics\/ad$ response-body-json-del data[0] data[1] data[2]
 
 request if ${url} ~= /https:\/\/api\.szbgcx\.cn\/account\/adv\//i then reject(404)
 
@@ -216,11 +214,7 @@ request if ${url} ~= /https:\/\/mobile\.12306\.cn\/wxxcx\/openplatform-inner\/mi
 request if ${url} ~= /https:\/\/mobile\.12306\.cn\/wxxcx\/openplatform-inner\/miniprogram\/wifiapps\/tourism\/tourismBase\/api\/scenic\/getThemeProduct?/i then reject_dict(200)
 request if ${url} ~= /https:\/\/mobile\.12306\.cn\/wxxcx\/openplatform-inner\/miniprogram\/wifiapps\/appFrontEnd\/v2\/lounge\/open-smooth-common\/carService\/getCivilzedSlogan/i then reject_dict(200)
 
-# ^https:\/\/rms\.meituan\.com\/api\/v1\/rmsmina\/c\/queryShopPortalInfo\? response-body-json-del data.popUpWindows
 
-# ^https:\/\/chong\.qq\.com\/tws\/wxmobile\/GetProduct4App\? response-body-json-jq 'del(.respInfo.reserveProductList) | .respInfo.shortcut |= map(select(.name != "充流量" and .name != "领话费券"))'
-# ^https:\/\/chong\.qq\.com\/tws\/wxmobile4app\/GetSecondProduct\? response-body-json-jq 'del(.respInfo.productList) | .respInfo.shortcut |= map(select(.name != "充流量" and .name != "领话费券"))'
-# ^https:\/\/chong\.qq\.com\/tws\/usernumberinfo\/GetUserInfo\? response-body-json-del data.request.number.markSeat.servicehallOperList data.request.number.servicehallOperList data.request.number.markSeat.servicehallFuncList data.request.number.servicehallFuncList
 request if ${url} ~= /https:\/\/wx\.online-cmcc\.cn\/contactpoint\/customer\/api\/list\?/i then reject_dict(200)
 request if ${url} ~= /https:\/\/wx\.10086\.cn\/qwhdhub\/activity\/info/i then reject_dict(200)
 
@@ -232,6 +226,13 @@ request if ${url} ~= /https?:\/\/frontend-c\.oss-cn-hangzhou\.aliyuncs\.com\/wz-
 request if ${url} ~= /https?:\/\/api-mini\.cdyun\.vip\/btzncdz\/banner\/index/i then reject(404)
 request if ${url} ~= /https?:\/\/charge-pile\.oss-cn-hangzhou\.aliyuncs\.com\/banner\//i then reject(404)
 request if ${url} ~= /https?:\/\/charge-pile\.oss-cn-hangzhou\.aliyuncs\.com\/icon\/hezuo\.gif$/i then reject(404)
+
+response if ${url} ~= /https:\/\/mcsp\.cloudpnr\.com\/api\/miniapp\/popular\/T_MINIAPP$/i && ${response.status} == 200 then response.json.jq(`del(.data)`)
+response if ${url} ~= /https:\/\/saas-ad\.cloudpnr\.com\/huifuad-base-api\/api\/tactics\/ad$/i && ${response.status} == 200 then response.json.jq(`del(.data[0], .data[1], .data[2])`)
+response if ${url} ~= /https:\/\/rms\.meituan\.com\/api\/v1\/rmsmina\/c\/queryShopPortalInfo\?/i && ${response.status} == 200 then response.json.jq(`del(.data.popUpWindows)`)
+response if ${url} ~= /https:\/\/chong\.qq\.com\/tws\/wxmobile\/GetProduct4App\?/i && ${response.status} == 200 then response.json.jq(`del(.respInfo.reserveProductList) | .respInfo.shortcut |= map(select(.name != "充流量" and .name != "领话费券"))`)
+response if ${url} ~= /https:\/\/chong\.qq\.com\/tws\/wxmobile4app\/GetSecondProduct\?/i && ${response.status} == 200 then response.json.jq(`del(.respInfo.productList) | .respInfo.shortcut |= map(select(.name != "充流量" and .name != "领话费券"))`)
+response if ${url} ~= /https:\/\/chong\.qq\.com\/tws\/usernumberinfo\/GetUserInfo\?/i && ${response.status} == 200 then response.json.jq(`del(.data.request.number.markSeat.servicehallOperList, .data.request.number.servicehallOperList, .data.request.number.markSeat.servicehallFuncList, .data.request.number.servicehallFuncList)`)
 
 [Script]
 http-response ^https:\/\/webapi\.qmai\.cn\/web\/catering\/design\/homePage-Config script-path=https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/wechat-mini/js/kff.js, requires-body=true, tag=企迈点单系统去广告
