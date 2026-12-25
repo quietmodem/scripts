@@ -1,0 +1,81 @@
+#!name=美团去广告
+#!desc=开屏/底栏/搜索热词/购物车/我的页净化 v1
+#!author=nono, TomCatXue（移植：quietmodem）
+#!date=2026-12-25
+#!icon=https://raw.githubusercontent.com/TomCatXue/MyCookieCenter/refs/heads/main/icons/meituan.png
+
+# 注：apimobile/feedguess/mop/mt-personalcenter/assistify 仍 100% 复用下列 Shark 域名/IP，放开会导致非酒旅去广告失效
+host, shark-mt.meituan.com, reject
+host, shark-default.meituan.com, reject
+host, shark-dp.meituan.com, reject
+host, shark-ps.meituan.com, reject
+host, shark-wm.sankuai.com, reject
+host, shark.dianping.com, reject
+host, mquic-mt.meituan.com, reject
+host, mads.meituan.com, reject
+host, httpdnsmultiapi.meituan.com, reject
+host, httpdnsmultiapivip.meituan.com, reject
+host, httpdns.meituan.com, reject
+host, httpdnsvip.meituan.com, reject
+host, dnspod.meituan.httpdns.qcloud.com, reject
+host, dnspod.meituan.httpdns.start.qcloud.com, reject
+# Loon 3.5.3 (1008)+ 可将下面一行替换为 DOMAIN-WILDCARD,mquic-*.meituan.com,REJECT-NO-DROP
+# 原版 DOMAIN-KEYWORD,mquic- QuanX 无等价规则，靠上面 mquic-mt 精确域名
+host, w-quic.meituan.net), reject
+host, s3plus-quic.meituan.net), reject
+ip-cidr, 202.90.108.13/32, reject
+ip-cidr, 202.90.110.46/32, reject
+ip-cidr, 202.90.108.69/32, reject
+ip-cidr, 202.90.110.45/32, reject
+ip-cidr, 202.90.108.68/32, reject
+ip-cidr, 202.90.110.48/32, reject
+ip-cidr, 202.90.108.67/32, reject
+ip-cidr, 202.90.110.36/32, reject
+ip-cidr, 202.90.108.54/32, reject
+ip-cidr, 202.90.108.55/32, reject
+ip-cidr, 203.76.217.51/32, reject
+ip-cidr, 203.76.217.53/32, reject
+ip-cidr, 203.76.217.241/32, reject
+ip-cidr, 203.76.217.243/32, reject
+ip-cidr, 103.202.146.30/32, reject
+ip-cidr, 103.202.146.49/32, reject
+ip-cidr, 101.50.8.64/32, reject
+ip-cidr, 103.63.160.64/32, reject
+ip-cidr, 103.63.160.69/32, reject
+ip-cidr, 103.37.155.77/32, reject
+ip-cidr, 103.37.155.60/32, reject
+ip-cidr, 111.230.0.200/32, reject
+ip-cidr, 139.9.47.231/32, reject
+ip-cidr, 121.37.4.167/32, reject
+ip-cidr, 119.29.126.219/32, reject
+ip-cidr, 106.55.217.56/32, reject
+ip-cidr, 103.37.152.224/32, reject
+ip-cidr, 119.29.48.215/32, reject
+ip-cidr, 42.193.128.160/32, reject
+ip-cidr, 2405:1480:3000:303b::303b/128, reject
+ip-cidr, 2405:1480:1000:3::1e/128, reject
+ip-cidr, 2405:1480:1000:4::15/128, reject
+ip-cidr, 2402:4e00:40:40::2:373/128, reject
+
+# 前置秒回（不发往上游，自动返回 application/json 与 Content-Length）
+^^https?:\/\/feedguess\.meituan\.com\/lycoris\/scene\/(?:gwc_feed1_2265|personalcenter_2154)(?:\?|$) url script-echo-response https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/quanx/rewrite/meituan/js/meituan_mock.js
+^^https?:\/\/mop\.meituan\.com\/api\/entryModule\/startupPicture url script-echo-response https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/quanx/rewrite/meituan/js/meituan_mock.js
+^^https?:\/\/mop\.meituan\.com\/mop\/entry\/shoppingCartEntry url script-echo-response https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/quanx/rewrite/meituan/js/meituan_mock.js
+^^https?:\/\/apimobile\.meituan\.com\/group\/v1\/deal\/searchpage\/defaultword url script-echo-response https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/quanx/rewrite/meituan/js/meituan_mock.js
+# 单车页：清空回归用户福利卡、卖卡横幅与下方广平/引流广告，保留扫车找车与禁停区公告
+^^https:\/\/bike\.meituan\.com\/api\/v3\/recommend\/home\/v3(?:\?|$) url script-echo-response https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/quanx/rewrite/meituan/js/meituan_mock.js
+^^https:\/\/bike\.meituan\.com\/api\/ads-hermes\/dataflow\/ack(?:\?|$) url script-echo-response https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/quanx/rewrite/meituan/js/meituan_mock.js
+# 业务接口按需裁剪（全部补全 response.status == 200 守卫；已完全放行 apihotel.meituan.com 酒店旅行）
+^^https?:\/\/apimobile\.meituan\.com\/aggroup\/homepage\/(?:display|moduleRefreshV3) url jsonjq-response-body if (.data.modules?|type)=="array" then .data.modules |= map(select((type!="object") or ((.name as $n | ["indexSimplifiedPromotion","MTSkinChange"] | index($n)) == null))) else . end
+^^https?:\/\/assistify\.meituan\.com\/assistant\/getAppClientHornConfig url jsonjq-response-body if (.data?|type)=="string" then (.data as $orig | .data = (try ($orig | fromjson | if (.skills|type)=="object" then .skills={} else . end | tojson) catch $orig)) else . end
+^^https?:\/\/apimobile\.meituan\.com\/aggroup\/indexTab url jsonjq-response-body if (.data.resource.tabArea?|type)=="array" and ([.data.resource.tabArea[] | select(type=="object") | .tabName] | (index("homepage")!=null and index("mine")!=null)) then .data.resource.tabArea |= map(select((type!="object") or ((.tabName as $n | ["video","xiaotuan"] | index($n)) == null))) else . end
+^^https?:\/\/mt-personalcenter\.meituan\.com\/usercenter\/display url jsonjq-response-body if (.children?|type)=="array" then .children |= map(select((type!="object") or ((.name as $n | ["mine_walletV3","mine_wallet","mine_serviceV3","mine_service","mine_cross_recommend"] | index($n)) == null))) else . end
+^^https?:\/\/apimobile\.meituan\.com\/group\/v1\/deal\/searchpage\/hotword\/city\/divide\/hotrecommend\/ url jsonjq-response-body if (.data?|type)=="object" then .data |= ((if (.segmentsV2|type)=="array" then .segmentsV2 |= map(if (type=="object") and (.hotwordSegments|type)=="array" then (.hotwordSegments |= map(select((type!="object") or ((.pageName as $n | ["EntranceHotwordsV2Hotwords","EntranceHotwordsV2ContentCard"] | index($n)) == null)))) | select(.hotwordSegments|length>0) else . end) else . end) | (if (.aiSearchBubble|type)=="object" and (.aiSearchBubble.bubbleTexts|type)=="array" then .aiSearchBubble.bubbleTexts=[] else . end)) else . end
+# 降载提速：改写服务端 Shark 开关（不动 h.meituan.com 的单车开锁 Shark Push）
+^^https:\/\/portal-portm\.meituan\.com\/horn_ios\/mergeRequest url jsonjq-response-body if (.waimai_channel.data.customer.shark_config?|type)=="object" then .waimai_channel.data.customer.shark_config.shark_switch=0 else . end
+^^https:\/\/wmapi-mt\.meituan\.com\/mtapi\/v6\/appconfig\/update url jsonjq-response-body if (.data.shark_config?|type)=="object" then .data.shark_config.shark_switch=0 else . end
+^^https:\/\/portal-portm\.meituan\.com\/horn\?(?:.*&)?from=bike_mp_config(?:&|$) url jsonjq-response-body if (.customer?|type)=="object" and (.customer.mmpRequestShark?|type)=="boolean" then .customer.mmpRequestShark=false else . end
+^^https:\/\/portal-portm\.meituan\.com\/horn\/v1\/modules\/mall_wxapp_init_config url jsonjq-response-body if (.disAbleXXShark?|type)=="number" then .disAbleXXShark=1 else . end
+^^https:\/\/dd\.meituan\.com\/config\/msc\/checkList url jsonjq-response-body if (.mscApps?|type)=="array" then .mscApps |= map(if (try (.basicInfo.extraConfig.targetPathPrefetch|type) catch null)=="object" then .basicInfo.extraConfig.targetPathPrefetch |= map_values(if (type=="object") and (.enableShark?|type)=="boolean" then .enableShark=false else . end) else . end) else . end
+
+hostname = apimobile.meituan.com, feedguess.meituan.com, mop.meituan.com, mt-personalcenter.meituan.com, assistify.meituan.com, bike.meituan.com, portal-portm.meituan.com, wmapi-mt.meituan.com, dd.meituan.com
