@@ -2,6 +2,7 @@
 #!desc=开屏/首页/搜索/打车/我的页广告去除可开关 v1
 #!author=树先生（移植：quietmodem）
 #!date=2026-12-25
+#!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/db/ab/af/dbabaf38-596b-d2ef-af4d-102f25082729/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg
 #!loon_version=3.5.1(978)
 
 [Argument]
