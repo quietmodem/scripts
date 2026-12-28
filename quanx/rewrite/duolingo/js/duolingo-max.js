@@ -9,18 +9,6 @@
 try {
     const obj = JSON.parse($response.body);
     const _bodyLen = String($response.body || '').length;
-    // v18 诊断：阈值降至 >10000 且含 experimentsForAppVersion/responses 时发 keys+fields，定位后移除
-    if (_bodyLen > 10000 && obj && typeof obj === 'object' && (obj.experimentsForAppVersion !== undefined || obj.responses !== undefined)) {
-        try {
-            $notification.post('duo-diag keys', '', ('bodyLen=' + _bodyLen + ' keys=' + Object.keys(obj).join(',')).slice(0, 900));
-            const _b = String($response.body || '');
-            const _parts = ['subscriberLevel', 'energyConfig', 'shopItems', 'hasPlus'].map(k => {
-                const i = _b.indexOf(k);
-                return i >= 0 ? k + '@' + i + ': ' + _b.slice(Math.max(0, i - 30), i + 170) : k + ': absent';
-            });
-            $notification.post('duo-diag fields', '', _parts.join(' | ').slice(0, 900));
-        } catch (e) {}
-    }
     const now = Math.floor(Date.now() / 1000);
     const args = (typeof $argument !== 'undefined' && $argument) ? $argument : {};
 
@@ -149,9 +137,6 @@ try {
     const _isMainUserdata = obj && typeof obj === 'object' &&
         (obj.experimentsForAppVersion !== undefined || obj.responses !== undefined || obj.subscriberLevel !== undefined);
     if (obj && typeof obj === 'object' && (_isEnergyEp || (!_isMainUserdata && _hasEnergyKey(obj, 0)))) {
-        try {
-            $notification.post('duo-diag energy', '', String($response.body || '').slice(0, 900));
-        } catch (e) {}
         const _walk = (o, d) => {
             if (!o || typeof o !== 'object' || d > 8) return;
             Object.keys(o).forEach(k => {
