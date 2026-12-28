@@ -137,7 +137,38 @@ try {
     };
 
 
-    if (obj.responses && obj.responses.length >= 2) {
+    // v24: energy-rewards / plus-promotions 接口——App 可能忽略未请求字段，能量改走这些接口
+    const _url = (typeof $request !== 'undefined' && $request && $request.url) || '';
+    const _isEnergyEp = /energy-rewards|plus-promotions/.test(_url);
+    const _hasEnergyKey = (o, d) => {
+        if (!o || typeof o !== 'object' || d > 6) return false;
+        return Object.keys(o).some(k =>
+            /^(energy|maxEnergy|remaining|remainingEnergy|currentEnergy|capacityItem)$/.test(k) ||
+            _hasEnergyKey(o[k], d + 1));
+    };
+    const _isMainUserdata = obj && typeof obj === 'object' &&
+        (obj.experimentsForAppVersion !== undefined || obj.responses !== undefined || obj.subscriberLevel !== undefined);
+    if (obj && typeof obj === 'object' && (_isEnergyEp || (!_isMainUserdata && _hasEnergyKey(obj, 0)))) {
+        try {
+            $notification.post('duo-diag energy', '', String($response.body || '').slice(0, 900));
+        } catch (e) {}
+        const _walk = (o, d) => {
+            if (!o || typeof o !== 'object' || d > 8) return;
+            Object.keys(o).forEach(k => {
+                if (/^(energy|maxEnergy|remaining|remainingEnergy|currentEnergy|capacityItem|hearts|health)$/.test(k) && typeof o[k] === 'number') {
+                    o[k] = 999;
+                } else if (/unlimited/i.test(k) && typeof o[k] === 'boolean') {
+                    o[k] = true;
+                } else {
+                    _walk(o[k], d + 1);
+                }
+            });
+        };
+        _walk(obj, 0);
+        obj.isUnlimitedEnergy = true;
+        obj.unlimitedEnergy = true;
+        $done({ body: JSON.stringify(obj) });
+    } else if (obj.responses && obj.responses.length >= 2) {
         if (obj.responses[0].headers && 'etag' in obj.responses[0].headers) {
             $done({});
         } else {
