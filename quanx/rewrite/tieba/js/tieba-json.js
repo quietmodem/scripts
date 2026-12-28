@@ -12,7 +12,7 @@ const dropAla = (list) => Array.isArray(list) ? list.filter((t) => !t || t.ala_i
 
 try {
   if (/\/c\/f\/ad\/getSplashAd/.test(url)) {
-    if (obj.error_code === 0) { obj.error_code = 2230209; obj.data = null; ch = true; }
+    if (obj.error_code === 0) { obj.error_code = 2230209; if ("data" in obj) obj.data = null; ch = true; }
   } else if (/\/tiebaads\/commonbatch/.test(url)) {
     if (obj.error_code === 0 && obj.res && Array.isArray(obj.res.ad) && obj.res.ad.length) { obj.res.ad = []; ch = true; }
   } else if (/\/c\/f\/pb\/picpage/.test(url)) {

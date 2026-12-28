@@ -1,6 +1,7 @@
 // 贴吧 Lite（移植自 nekosayax/TiebaLite）
 const ITEMS = [
   { k: "hideVideoPost", n: "屏蔽推荐页视频帖" },
+  { k: "hideLotteryPost", n: "隐藏推荐页抽奖帖" },
   { k: "hideTopMaterial", n: "隐藏首页顶栏有料" },
   { k: "hideTopLive", n: "隐藏首页顶栏直播" },
   { k: "hideSearchWord", n: "隐藏搜索框热词" },
@@ -12,10 +13,13 @@ const ITEMS = [
   { k: "hideSearchMiniApp", n: "隐藏搜索结果页小应用" },
   { k: "hideBang", n: "隐藏进吧页吧单来袭" },
   { k: "hideForumHead", n: "隐藏吧主页聊天频道与标签" },
+  { k: "hideForumActivity", n: "隐藏吧主页活动卡" },
+  { k: "hideFriendForum", n: "隐藏吧主页友情吧" },
   { k: "hideRecForum", n: "隐藏吧内热门吧推荐" },
   { k: "hideHotTopic", n: "隐藏吧内热点" },
   { k: "hideHotDiscuss", n: "隐藏吧内吧友热议" },
   { k: "hideDailyTopic", n: "隐藏吧内每日话题" },
+  { k: "hideFrsLotteryPost", n: "隐藏吧内抽奖帖" },
   { k: "hideAux", n: "隐藏我的页辅助功能" },
   { k: "hideProfilePromo", n: "隐藏我的页推广入口" },
   { k: "hideCommonFunc", n: "隐藏我的页常用功能" },
@@ -26,7 +30,7 @@ const ITEMS = [
 ];
 const url = $request.url;
 let args = {};
-try { const a = $argument || {}; args = { hideVideoPost: a["rm_video"], hideTopMaterial: a["rm_top_material"], hideTopLive: a["rm_top_live"], hideSearchWord: a["rm_search_word"], hideRank: a["rm_rank"], hideQuickAccess: a["rm_quick"], hideSearchHot: a["rm_search_hot"], hideGuessLike: a["rm_guess"], hideRelatedUser: a["rm_related_user"], hideSearchMiniApp: a["rm_miniapp"], hideBang: a["rm_bang"], hideForumHead: a["rm_forum_head"], hideRecForum: a["rm_rec_forum"], hideHotTopic: a["rm_hot_topic"], hideHotDiscuss: a["rm_hot_discuss"], hideDailyTopic: a["rm_daily_topic"], hideAux: a["rm_aux"], hideProfilePromo: a["rm_profile_promo"], hideCommonFunc: a["rm_common_func"], hideSidebarPromo: a["rm_sidebar_promo"], hideSidebarTools: a["rm_sidebar_tools"], hideSidebarAssets: a["rm_sidebar_assets"], hideSidebarLeisure: a["rm_sidebar_leisure"] }; } catch (e) {}
+try { const a = $argument || {}; args = { hideVideoPost: a["rm_video"], hideLotteryPost: a["rm_lottery_rec"], hideTopMaterial: a["rm_top_material"], hideTopLive: a["rm_top_live"], hideSearchWord: a["rm_search_word"], hideRank: a["rm_rank"], hideQuickAccess: a["rm_quick"], hideSearchHot: a["rm_search_hot"], hideGuessLike: a["rm_guess"], hideRelatedUser: a["rm_related_user"], hideSearchMiniApp: a["rm_miniapp"], hideBang: a["rm_bang"], hideForumHead: a["rm_forum_head"], hideForumActivity: a["rm_forum_activity"], hideFriendForum: a["rm_forum_friend"], hideRecForum: a["rm_rec_forum"], hideHotTopic: a["rm_hot_topic"], hideHotDiscuss: a["rm_hot_discuss"], hideDailyTopic: a["rm_daily_topic"], hideFrsLotteryPost: a["rm_lottery_forum"], hideAux: a["rm_aux"], hideProfilePromo: a["rm_profile_promo"], hideCommonFunc: a["rm_common_func"], hideSidebarPromo: a["rm_sidebar_promo"], hideSidebarTools: a["rm_sidebar_tools"], hideSidebarAssets: a["rm_sidebar_assets"], hideSidebarLeisure: a["rm_sidebar_leisure"] }; } catch (e) {}
 const cur = {};
 for (const it of ITEMS) cur[it.k] = (args[it.k] === undefined ? 1 : args[it.k]) ? 1 : 0;
 
@@ -103,11 +107,11 @@ if (typeof $response !== "undefined" && ($response.body || $response.bodyString)
     }
     $done({ body: JSON.stringify(obj) });
   } else if (url.includes("/c/f/frs/frsBottom")) {
-    delete obj.card_activity;
-    delete obj.friend_forum;
+    if (cur.hideForumActivity) delete obj.card_activity;
+    if (cur.hideFriendForum) delete obj.friend_forum;
     if (obj.business_promot?.is_ad) delete obj.business_promot;
     if (obj.activityhead?.is_ad) delete obj.activityhead;
-    if (Array.isArray(obj.area_data)) obj.area_data = obj.area_data.filter(a => a.area_type !== "activity-card" && a.area_type !== "core-card" && !(cur.hideForumHead && (a.area_type === "chat-channel-card" || a.area_type === "forum-bang-card")));
+    if (Array.isArray(obj.area_data)) obj.area_data = obj.area_data.filter(a => !(cur.hideForumActivity && (a.area_type === "activity-card" || a.area_type === "core-card")) && !(cur.hideForumHead && (a.area_type === "chat-channel-card" || a.area_type === "forum-bang-card")));
     if (cur.hideForumHead && obj.frs_bottom) delete obj.frs_bottom.frs_chatroom;
     $done({ body: JSON.stringify(obj) });
   } else if (url.includes("/c/f/search/discover")) {
