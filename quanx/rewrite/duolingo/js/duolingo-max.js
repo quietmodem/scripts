@@ -3,7 +3,7 @@
  * 原作者：Takagivegeta（TAKAGIVEGETA）
  * 来源：https://github.com/TAKAGIVEGETA/MyScripts/tree/main/lingoDuo 中的 lingoDuo-xaM-enhanced.js
  * 本文件为移植到 quietmodem/scripts 的自托管副本，脚本逻辑未改动；
- * 改写用户数据响应，注入 gold/premium_subscription 并置 subscriberLevel=PREMIUM（v11 试 Super 等级）。
+ * 改写用户数据响应，注入 gold/premium_subscription 并置 subscriberLevel=GOLD（v21 改回，PREMIUM 可能不认）。
  * Quantumult X 无插件参数机制，经验加倍/解锁关卡在本平台默认关闭（Loon 版可开关）。
  */
 try {
@@ -64,7 +64,15 @@ try {
         ['energy', 'maxEnergy', 'hearts', 'health'].forEach(k => {
             if (typeof userdata[k] === 'number') userdata[k] = 999;
         });
-        userdata.subscriberLevel = 'PREMIUM';
+        userdata.subscriberLevel = 'GOLD';
+        // v21: 实测 energyConfig={maxEnergy:25,...}，直接改写能量配置
+        if (!userdata.energyConfig || typeof userdata.energyConfig !== 'object') userdata.energyConfig = {};
+        userdata.energyConfig.maxEnergy = 999;
+        ['capacityItem', 'energy', 'currentEnergy'].forEach(k => {
+            if (typeof userdata.energyConfig[k] === 'number') userdata.energyConfig[k] = 999;
+        });
+        userdata.energyConfig.isUnlimitedEnergy = true;
+        userdata.energyConfig.unlimitedEnergy = true;
         // v11: 好友接口 fields 含 subscriptionTenure{startDate,itemType}，主 userdata 若无则补；
         // startDate 单位未确认，按秒（与 purchaseDate 一致）推测
         if (!userdata.subscriptionTenure) {
