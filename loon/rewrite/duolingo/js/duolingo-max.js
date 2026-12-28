@@ -29,6 +29,28 @@ try {
                 }
             });
         }
+        // v8: Max 停售并入 Super，新版 App 认 premium_subscription + hasPlus，一并注入（gold 保留）
+        const hasPremium = userdata.shopItems.some(item => item.id === 'premium_subscription');
+        if (!hasPremium) {
+            userdata.shopItems.push({
+                id: 'premium_subscription',
+                purchaseDate: now - 172800,
+                purchasePrice: 0,
+                subscriptionInfo: {
+                    expectedExpiration: now + 31536000,
+                    productId: "com.duolingo.DuolingoMobile.subscription.Premium.TwelveMonth.24Q2Super.84",
+                    renewer: 'APPLE',
+                    renewing: true,
+                    tier: 'twelve_month',
+                    type: 'premium'
+                }
+            });
+        }
+        userdata.hasPlus = true;
+        if (typeof userdata.unlimitedHeartsAvailable === 'boolean') userdata.unlimitedHeartsAvailable = true;
+        ['energy', 'maxEnergy', 'hearts', 'health'].forEach(k => {
+            if (typeof userdata[k] === 'number') userdata[k] = 999;
+        });
         userdata.subscriberLevel = 'GOLD';
         if (!userdata.trackingProperties) userdata.trackingProperties = {};
         [
