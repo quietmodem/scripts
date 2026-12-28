@@ -105,16 +105,12 @@ try {
     };
 
     const applyAll = (userdata) => {
-        // v9 诊断：输出会员/能量相关字段原始值到 Loon 日志（定位新版判定字段后移除）
+        // v10 诊断：通知弹出会员/能量字段原始值（console.log 不进隧道日志；定位后移除）
         try {
-            console.log('[duo-diag] ' + JSON.stringify({
-                energyConfig: userdata.energyConfig,
-                health: userdata.health,
-                subscriptionConfigs: userdata.subscriptionConfigs,
-                subscriberLevel: userdata.subscriberLevel,
-                plusDiscounts: userdata.plusDiscounts,
-                hasPlus: userdata.hasPlus
-            }).slice(0, 3000));
+            const diag = (n, o) => $notification.post('duo-diag ' + n, '', JSON.stringify(o).slice(0, 900));
+            diag(1, { energyConfig: userdata.energyConfig, health: userdata.health });
+            diag(2, { subscriptionConfigs: userdata.subscriptionConfigs, subscriberLevel: userdata.subscriberLevel });
+            diag(3, { plusDiscounts: userdata.plusDiscounts, hasPlus: userdata.hasPlus });
         } catch (e) {}
         applyGold(userdata);
         applyXpBoost(userdata);
