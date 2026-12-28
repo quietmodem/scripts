@@ -115,10 +115,9 @@ try {
         applyUnlockAll(userdata);
     };
 
-    // v12 诊断：batch 入口无条件发通知（etag 分支前），定位后移除；users 接口不发
+    // v13 诊断：以 obj.responses 数组为 batch 特征触发（不依赖 $request，response 脚本里可能为空），定位后移除
     try {
-        const reqUrl = (typeof $request !== 'undefined' && $request && $request.url) || '';
-        if (reqUrl.includes('/batch')) {
+        if (Array.isArray(obj.responses)) {
             const resps = Array.isArray(obj.responses) ? obj.responses : [];
             const b0 = resps[0] ? resps[0].body : undefined;
             let userdata = null;
