@@ -105,6 +105,17 @@ try {
     };
 
     const applyAll = (userdata) => {
+        // v9 诊断：输出会员/能量相关字段原始值到 Loon 日志（定位新版判定字段后移除）
+        try {
+            console.log('[duo-diag] ' + JSON.stringify({
+                energyConfig: userdata.energyConfig,
+                health: userdata.health,
+                subscriptionConfigs: userdata.subscriptionConfigs,
+                subscriberLevel: userdata.subscriberLevel,
+                plusDiscounts: userdata.plusDiscounts,
+                hasPlus: userdata.hasPlus
+            }).slice(0, 3000));
+        } catch (e) {}
         applyGold(userdata);
         applyXpBoost(userdata);
         applyUnlockAll(userdata);
