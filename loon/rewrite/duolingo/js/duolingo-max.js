@@ -9,8 +9,8 @@
 try {
     const obj = JSON.parse($response.body);
     const _bodyLen = String($response.body || '').length;
-    // v17 诊断：大 body（新版 batch 非 responses 结构）发顶层 keys 与关键字段附近子串，定位后移除
-    if (_bodyLen > 50000 && obj && typeof obj === 'object') {
+    // v18 诊断：阈值降至 >10000 且含 experimentsForAppVersion/responses 时发 keys+fields，定位后移除
+    if (_bodyLen > 10000 && obj && typeof obj === 'object' && (obj.experimentsForAppVersion !== undefined || obj.responses !== undefined)) {
         try {
             $notification.post('duo-diag keys', '', ('bodyLen=' + _bodyLen + ' keys=' + Object.keys(obj).join(',')).slice(0, 900));
             const _b = String($response.body || '');
@@ -145,7 +145,7 @@ try {
             $done({ body: JSON.stringify(obj) });
         }
     } else if (obj && typeof obj === 'object' &&
-               ((_bodyLen > 50000 && obj.experimentsForAppVersion !== undefined) ||
+               ((_bodyLen > 10000 && obj.experimentsForAppVersion !== undefined) ||
                 obj.shopItems !== undefined || obj.subscriberLevel !== undefined ||
                 (obj.id && obj.trackingProperties))) {
         applyAll(obj);
