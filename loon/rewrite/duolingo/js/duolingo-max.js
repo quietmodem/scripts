@@ -3,7 +3,7 @@
  * 原作者：Takagivegeta（TAKAGIVEGETA）
  * 来源：https://github.com/TAKAGIVEGETA/MyScripts/tree/main/lingoDuo 中的 lingoDuo-xaM-enhanced.js
  * 本文件为移植到 quietmodem/scripts 的自托管副本，脚本逻辑未改动；
- * 改写用户数据响应，注入 gold_subscription 并置 subscriberLevel=GOLD。
+ * 改写用户数据响应，注入 gold/premium_subscription 并置 subscriberLevel=PREMIUM（v11 试 Super 等级）。
  * Quantumult X 无插件参数机制，经验加倍/解锁关卡在本平台默认关闭（Loon 版可开关）。
  */
 try {
@@ -51,7 +51,12 @@ try {
         ['energy', 'maxEnergy', 'hearts', 'health'].forEach(k => {
             if (typeof userdata[k] === 'number') userdata[k] = 999;
         });
-        userdata.subscriberLevel = 'GOLD';
+        userdata.subscriberLevel = 'PREMIUM';
+        // v11: 好友接口 fields 含 subscriptionTenure{startDate,itemType}，主 userdata 若无则补；
+        // startDate 单位未确认，按秒（与 purchaseDate 一致）推测
+        if (!userdata.subscriptionTenure) {
+            userdata.subscriptionTenure = { startDate: now - 172800, itemType: 'premium_subscription' };
+        }
         if (!userdata.trackingProperties) userdata.trackingProperties = {};
         [
             "has_item_immersive_subscription",
@@ -105,12 +110,14 @@ try {
     };
 
     const applyAll = (userdata) => {
-        // v10 诊断：通知弹出会员/能量字段原始值（console.log 不进隧道日志；定位后移除）
+        // v11 诊断：仅主 userdata（含 energyConfig 或 shopItems）发通知，避免好友 users 接口刷屏；定位后移除
         try {
+            if (userdata.energyConfig !== undefined || userdata.shopItems !== undefined) {
             const diag = (n, o) => $notification.post('duo-diag ' + n, '', JSON.stringify(o).slice(0, 900));
             diag(1, { energyConfig: userdata.energyConfig, health: userdata.health });
             diag(2, { subscriptionConfigs: userdata.subscriptionConfigs, subscriberLevel: userdata.subscriberLevel });
             diag(3, { plusDiscounts: userdata.plusDiscounts, hasPlus: userdata.hasPlus });
+            }
         } catch (e) {}
         applyGold(userdata);
         applyXpBoost(userdata);
