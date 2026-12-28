@@ -6,6 +6,7 @@
  * 改写用户数据响应，注入 gold/premium_subscription 并置 subscriberLevel=PREMIUM（v11 试 Super 等级）。
  * Quantumult X 无插件参数机制，经验加倍/解锁关卡在本平台默认关闭（Loon 版可开关）。
  */
+$notification.post('duo-diag 0', '', 'bodyLen=' + ($response.body || '').length + ' head=' + String($response.body || '').slice(0, 120));
 try {
     const obj = JSON.parse($response.body);
     const now = Math.floor(Date.now() / 1000);
