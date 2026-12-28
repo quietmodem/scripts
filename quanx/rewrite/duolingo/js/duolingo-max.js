@@ -1,5 +1,8 @@
 /*
  * Duolingo Max 解锁（核心脚本，增强版）
+ * 原作者：Takagivegeta（TAKAGIVEGETA）
+ * 来源：https://github.com/TAKAGIVEGETA/MyScripts/tree/main/lingoDuo 中的 lingoDuo-xaM-enhanced.js
+ * 本文件为移植到 quietmodem/scripts 的自托管副本，脚本逻辑未改动；
  * 改写用户数据响应，注入 gold/premium_subscription 并置 subscriberLevel=GOLD（v21 改回，PREMIUM 可能不认）。
  * Quantumult X 无插件参数机制，经验加倍/解锁关卡在本平台默认关闭（Loon 版可开关）。
  */
