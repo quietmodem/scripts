@@ -6,16 +6,21 @@
  * 改写用户数据响应，注入 gold/premium_subscription 并置 subscriberLevel=PREMIUM（v11 试 Super 等级）。
  * Quantumult X 无插件参数机制，经验加倍/解锁关卡在本平台默认关闭（Loon 版可开关）。
  */
-// v16 诊断：body 含 energyConfig/subscriptionConfigs 时各发一条附近子串，定位后移除
-try {
-    const _b = String($response.body || '');
-    ['energyConfig', 'subscriptionConfigs'].forEach(k => {
-        const i = _b.indexOf(k);
-        if (i >= 0) $notification.post('duo-diag ' + k, '', _b.slice(Math.max(0, i - 50), i + 850));
-    });
-} catch (e) {}
 try {
     const obj = JSON.parse($response.body);
+    const _bodyLen = String($response.body || '').length;
+    // v17 诊断：大 body（新版 batch 非 responses 结构）发顶层 keys 与关键字段附近子串，定位后移除
+    if (_bodyLen > 50000 && obj && typeof obj === 'object') {
+        try {
+            $notification.post('duo-diag keys', '', ('bodyLen=' + _bodyLen + ' keys=' + Object.keys(obj).join(',')).slice(0, 900));
+            const _b = String($response.body || '');
+            const _parts = ['subscriberLevel', 'energyConfig', 'shopItems', 'hasPlus'].map(k => {
+                const i = _b.indexOf(k);
+                return i >= 0 ? k + '@' + i + ': ' + _b.slice(Math.max(0, i - 30), i + 170) : k + ': absent';
+            });
+            $notification.post('duo-diag fields', '', _parts.join(' | ').slice(0, 900));
+        } catch (e) {}
+    }
     const now = Math.floor(Date.now() / 1000);
     const args = (typeof $argument !== 'undefined' && $argument) ? $argument : {};
 
@@ -140,7 +145,8 @@ try {
             $done({ body: JSON.stringify(obj) });
         }
     } else if (obj && typeof obj === 'object' &&
-               (obj.shopItems !== undefined || obj.subscriberLevel !== undefined ||
+               ((_bodyLen > 50000 && obj.experimentsForAppVersion !== undefined) ||
+                obj.shopItems !== undefined || obj.subscriberLevel !== undefined ||
                 (obj.id && obj.trackingProperties))) {
         applyAll(obj);
         $done({ body: JSON.stringify(obj) });
