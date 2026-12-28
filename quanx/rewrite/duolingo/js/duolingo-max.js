@@ -110,19 +110,31 @@ try {
     };
 
     const applyAll = (userdata) => {
-        // v11 诊断：仅主 userdata（含 energyConfig 或 shopItems）发通知，避免好友 users 接口刷屏；定位后移除
-        try {
-            if (userdata.energyConfig !== undefined || userdata.shopItems !== undefined) {
-            const diag = (n, o) => $notification.post('duo-diag ' + n, '', JSON.stringify(o).slice(0, 900));
-            diag(1, { energyConfig: userdata.energyConfig, health: userdata.health });
-            diag(2, { subscriptionConfigs: userdata.subscriptionConfigs, subscriberLevel: userdata.subscriberLevel });
-            diag(3, { plusDiscounts: userdata.plusDiscounts, hasPlus: userdata.hasPlus });
-            }
-        } catch (e) {}
         applyGold(userdata);
         applyXpBoost(userdata);
         applyUnlockAll(userdata);
     };
+
+    // v12 诊断：batch 入口无条件发通知（etag 分支前），定位后移除；users 接口不发
+    try {
+        const reqUrl = (typeof $request !== 'undefined' && $request && $request.url) || '';
+        if (reqUrl.includes('/batch')) {
+            const resps = Array.isArray(obj.responses) ? obj.responses : [];
+            const b0 = resps[0] ? resps[0].body : undefined;
+            let userdata = null;
+            try { userdata = typeof b0 === 'string' ? JSON.parse(b0) : b0; } catch (e) {}
+            const diag = (n, o) => $notification.post('duo-diag ' + n, '', JSON.stringify(o).slice(0, 900));
+            diag(1, {
+                responses: resps.length,
+                bodyType: typeof b0,
+                etag: !!(resps[0] && resps[0].headers && 'etag' in resps[0].headers),
+                keys: userdata && typeof userdata === 'object' ? Object.keys(userdata) : null
+            });
+            diag(2, userdata && typeof userdata === 'object'
+                ? { energyConfig: userdata.energyConfig, health: userdata.health, subscriptionConfigs: userdata.subscriptionConfigs }
+                : { userdata: String(userdata).slice(0, 200) });
+        }
+    } catch (e) {}
 
     if (obj.responses && obj.responses.length >= 2) {
         if (obj.responses[0].headers && 'etag' in obj.responses[0].headers) {
