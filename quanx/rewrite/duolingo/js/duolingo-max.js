@@ -6,7 +6,14 @@
  * 改写用户数据响应，注入 gold/premium_subscription 并置 subscriberLevel=PREMIUM（v11 试 Super 等级）。
  * Quantumult X 无插件参数机制，经验加倍/解锁关卡在本平台默认关闭（Loon 版可开关）。
  */
-$notification.post('duo-diag 0', '', 'bodyLen=' + ($response.body || '').length + ' head=' + String($response.body || '').slice(0, 120));
+// v16 诊断：body 含 energyConfig/subscriptionConfigs 时各发一条附近子串，定位后移除
+try {
+    const _b = String($response.body || '');
+    ['energyConfig', 'subscriptionConfigs'].forEach(k => {
+        const i = _b.indexOf(k);
+        if (i >= 0) $notification.post('duo-diag ' + k, '', _b.slice(Math.max(0, i - 50), i + 850));
+    });
+} catch (e) {}
 try {
     const obj = JSON.parse($response.body);
     const now = Math.floor(Date.now() / 1000);
@@ -116,25 +123,6 @@ try {
         applyUnlockAll(userdata);
     };
 
-    // v13 诊断：以 obj.responses 数组为 batch 特征触发（不依赖 $request，response 脚本里可能为空），定位后移除
-    try {
-        if (Array.isArray(obj.responses)) {
-            const resps = Array.isArray(obj.responses) ? obj.responses : [];
-            const b0 = resps[0] ? resps[0].body : undefined;
-            let userdata = null;
-            try { userdata = typeof b0 === 'string' ? JSON.parse(b0) : b0; } catch (e) {}
-            const diag = (n, o) => $notification.post('duo-diag ' + n, '', JSON.stringify(o).slice(0, 900));
-            diag(1, {
-                responses: resps.length,
-                bodyType: typeof b0,
-                etag: !!(resps[0] && resps[0].headers && 'etag' in resps[0].headers),
-                keys: userdata && typeof userdata === 'object' ? Object.keys(userdata) : null
-            });
-            diag(2, userdata && typeof userdata === 'object'
-                ? { energyConfig: userdata.energyConfig, health: userdata.health, subscriptionConfigs: userdata.subscriptionConfigs }
-                : { userdata: String(userdata).slice(0, 200) });
-        }
-    } catch (e) {}
 
     if (obj.responses && obj.responses.length >= 2) {
         if (obj.responses[0].headers && 'etag' in obj.responses[0].headers) {
