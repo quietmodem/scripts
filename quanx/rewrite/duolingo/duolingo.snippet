@@ -1,17 +1,18 @@
 #!name=Duolingo Max 解锁
-#!desc=改写用户数据响应，本地解锁 Duolingo Max（无限体力、去广告、视频通话入口等） v25
-#!date=2026-12-28
+#!desc=改写用户数据响应，本地解锁 Duolingo Max（无限体力、去广告、视频通话入口等） v26
+#!date=2026-12-29
 
 #!icon=https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/12/75/94/127594ad-5261-7242-aa9f-1b8bddcec173/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg
-#!author=Takagivegeta（移植：quietmodem）
+#!author=Takagivegeta, Creolophus（移植：quietmodem）
 #!homepage=https://github.com/TAKAGIVEGETA/MyScripts/tree/main/lingoDuo
 
-# 来源：原作者 Takagivegeta，https://github.com/TAKAGIVEGETA/MyScripts/tree/main/lingoDuo
+# 来源：Takagivegeta，https://github.com/TAKAGIVEGETA/MyScripts/tree/main/lingoDuo；能量不扣来自 Creolophus/toMeMyXMen（energy.js）
 # 本版为 Quantumult X 移植：核心脚本逻辑未改动，仅自托管脚本文件；
 # QuanX 无插件参数机制，上游的经验加倍/解锁全部关卡为 Loon 版独有（同仓库 loon/rewrite/duolingo），本版默认关闭。
-^https?:\/\/(ios-api-[a-z0-9-]+|api\d+)\.duolingo\.c(n|om)\/2023-05-23\/(batch|users\/[^\/?#]+)(?:[?#]|$) url script-request-header https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/quanx/rewrite/duolingo/js/duolingo-strip-etag.js?v=25
-^https?:\/\/(ios-api-[a-z0-9-]+|api\d+)\.duolingo\.c(n|om)\/2023-05-23\/(batch|users\/[^\/?#]+)(?:[?#]|$) url script-response-body https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/quanx/rewrite/duolingo/js/duolingo-max.js?v=25
+^https?:\/\/(ios-api-[a-z0-9-]+|api\d+)\.duolingo\.c(n|om)\/2023-05-23\/(batch|users\/[^\/?#]+)(?:[?#]|$) url script-request-header https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/quanx/rewrite/duolingo/js/duolingo-strip-etag.js?v=26
+^https?:\/\/(ios-api-[a-z0-9-]+|api\d+)\.duolingo\.c(n|om)\/2023-05-23\/batch(?:[?#]|$) url script-request-body https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/quanx/rewrite/duolingo/js/duolingo-energy.js?v=26
+^https?:\/\/(ios-api-[a-z0-9-]+|api\d+)\.duolingo\.c(n|om)\/2023-05-23\/(batch|users\/[^\/?#]+)(?:[?#]|$) url script-response-body https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/quanx/rewrite/duolingo/js/duolingo-max.js?v=26
 
-^https?:\/\/(ios-api-[a-z0-9-]+|api\d+)\.duolingo\.c(n|om)\/.*(energy-rewards|plus-promotions) url script-response-body https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/quanx/rewrite/duolingo/js/duolingo-max.js?v=25
+^https?:\/\/(ios-api-[a-z0-9-]+|api\d+)\.duolingo\.c(n|om)\/.*(energy-rewards|plus-promotions) url script-response-body https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/quanx/rewrite/duolingo/js/duolingo-max.js?v=26
 
 hostname = ios-api-*.duolingo.com, ios-api-*.duolingo.cn, api*.duolingo.com, api*.duolingo.cn
