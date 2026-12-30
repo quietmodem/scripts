@@ -1,13 +1,16 @@
 #!name=贴吧去广告
-#!desc=开屏/信息流广告去除，界面精简可开关 v3
+#!desc=开屏/信息流广告去除，界面精简可开关 v4
 #!author=nekosayax（移植：quietmodem）
-#!date=2026-12-28
+#!date=2026-12-30
 #!icon=https://raw.githubusercontent.com/nekosayax/TiebaLite/main/icon/tieba.png
 #!loon_version=3.5.1(983)
 
 [Argument]
 rm_video = switch,true,tag=去除推荐页视频帖,desc=开=去除，关=保留
 rm_lottery_rec = switch,true,tag=去除推荐页抽奖帖,desc=开=去除，关=保留
+rm_game_promo = switch,true,tag=去除推荐页游戏推广帖,desc=开=去除，关=保留
+rm_interest_forum = switch,true,tag=去除推荐页你可能感兴趣的吧,desc=开=去除，关=保留
+rm_hot_card = switch,true,tag=去除推荐页实时热点,desc=开=去除，关=保留
 rm_top_material = switch,true,tag=去除首页顶栏有料,desc=开=去除，关=保留
 rm_top_live = switch,true,tag=去除首页顶栏直播,desc=开=去除，关=保留
 rm_search_word = switch,true,tag=去除搜索框热词,desc=开=去除，关=保留
@@ -33,6 +36,11 @@ rm_sidebar_promo = switch,true,tag=去除侧栏推广入口,desc=开=去除，�
 rm_sidebar_tools = switch,true,tag=去除侧栏社区工具,desc=开=去除，关=保留
 rm_sidebar_assets = switch,true,tag=去除侧栏社区资产,desc=开=去除，关=保留
 rm_sidebar_leisure = switch,true,tag=去除侧栏休闲娱乐,desc=开=去除，关=保留
+rm_account_level = switch,true,tag=去除用户账号等级,desc=开=去除，关=保留
+rm_forum_level = switch,true,tag=去除用户吧等级,desc=开=去除，关=保留
+rm_vip_icon = switch,true,tag=去除用户VIP图标,desc=开=去除，关=保留
+rm_personal_icon = switch,true,tag=去除用户印记徽章,desc=开=去除，关=保留
+rm_achievement_icon = switch,true,tag=去除用户成就徽章,desc=开=去除，关=保留
 
 [Rule]
 DOMAIN,180.76.76.200,REJECT-DROP
@@ -49,8 +57,8 @@ response if ${url} ~= /^https?:\/\/(?:tiebac|c\.tieba)\.baidu\.com\/c\/f\/excell
 response if ${url} ~= /^https?:\/\/(?:tiebac|c\.tieba)\.baidu\.com\/c\/f\/frs\/generalTabList$/ then response.json.jq("if (.app_list | type) == \"array\" then .app_list |= map(if (.goods_info | type) == \"array\" and (.goods_info | length) > 0 then .goods_info = [] end) end")
 
 [Script]
-response if ${url} ~= /^https?:\/\/(?:(?:tiebac|c\.tieba)\.baidu\.com\/c\/s\/sync$|tiebac\.baidu\.com\/(?:c\/u\/user\/profile|c\/f\/sidebar\/home|c\/(?:f\/(?:search\/discover|frs\/frsBottom|forum\/forumGuide)))|tieba\.baidu\.com\/(?:mo\/q\/search\/(?:startPage|getRankList|multsearch)\?|c\/f\/(?:forum\/(?:gethistoryforum|getForumAlbum)|search\/discover)))/ then script("https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/tieba/js/tieba-settings.js", {${rm_video}, ${rm_lottery_rec}, ${rm_top_material}, ${rm_top_live}, ${rm_search_word}, ${rm_rank}, ${rm_quick}, ${rm_search_hot}, ${rm_guess}, ${rm_related_user}, ${rm_miniapp}, ${rm_bang}, ${rm_forum_head}, ${rm_forum_activity}, ${rm_forum_friend}, ${rm_rec_forum}, ${rm_hot_topic}, ${rm_hot_discuss}, ${rm_daily_topic}, ${rm_lottery_forum}, ${rm_aux}, ${rm_profile_promo}, ${rm_common_func}, ${rm_sidebar_promo}, ${rm_sidebar_tools}, ${rm_sidebar_assets}, ${rm_sidebar_leisure}}) with tag="tieba-settings", requires_body=true
-response if ${url} ~= /^https?:\/\/(?:tiebac|c\.tieba)\.baidu\.com\/c\/(?:b\/ad\/adBid|f\/(?:frs\/(?:page|threadlist|generalTabList)|ad\/getFeedAd|pb\/page|excellent\/personalized))\?cmd/ then script("https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/tieba/js/tieba-proto.js", {${rm_video}, ${rm_lottery_rec}, ${rm_rec_forum}, ${rm_hot_topic}, ${rm_hot_discuss}, ${rm_daily_topic}, ${rm_lottery_forum}}) with tag="tieba-proto", requires_body=true, binary_body_mode=true
+response if ${url} ~= /^https?:\/\/(?:(?:tiebac|c\.tieba)\.baidu\.com\/c\/s\/sync$|tiebac\.baidu\.com\/(?:c\/u\/user\/profile|c\/u\/feed\/userpost|c\/f\/sidebar\/home|c\/(?:f\/(?:search\/discover|frs\/frsBottom|forum\/forumGuide)))|tieba\.baidu\.com\/(?:mo\/q\/search\/(?:startPage|getRankList|multsearch)\?|c\/f\/(?:forum\/(?:gethistoryforum|getForumAlbum)|search\/discover)))/ then script("https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/tieba/js/tieba-settings.js?v=4", {${rm_video}, ${rm_lottery_rec}, ${rm_game_promo}, ${rm_interest_forum}, ${rm_hot_card}, ${rm_top_material}, ${rm_top_live}, ${rm_search_word}, ${rm_rank}, ${rm_quick}, ${rm_search_hot}, ${rm_guess}, ${rm_related_user}, ${rm_miniapp}, ${rm_bang}, ${rm_forum_head}, ${rm_forum_activity}, ${rm_forum_friend}, ${rm_rec_forum}, ${rm_hot_topic}, ${rm_hot_discuss}, ${rm_daily_topic}, ${rm_lottery_forum}, ${rm_aux}, ${rm_profile_promo}, ${rm_common_func}, ${rm_sidebar_promo}, ${rm_sidebar_tools}, ${rm_sidebar_assets}, ${rm_sidebar_leisure}, ${rm_account_level}, ${rm_forum_level}, ${rm_vip_icon}, ${rm_personal_icon}, ${rm_achievement_icon}}) with tag="tieba-settings", requires_body=true
+response if ${url} ~= /^https?:\/\/(?:tiebac|c\.tieba)\.baidu\.com\/c\/(?:b\/ad\/adBid|f\/(?:frs\/(?:page|threadlist|generalTabList)|ad\/getFeedAd|pb\/page|excellent\/personalized))\?cmd/ then script("https://raw.githubusercontent.com/quietmodem/scripts/refs/heads/main/loon/rewrite/tieba/js/tieba-proto.js?v=4", {${rm_video}, ${rm_lottery_rec}, ${rm_game_promo}, ${rm_interest_forum}, ${rm_hot_card}, ${rm_rec_forum}, ${rm_hot_topic}, ${rm_hot_discuss}, ${rm_daily_topic}, ${rm_lottery_forum}, ${rm_account_level}, ${rm_forum_level}, ${rm_vip_icon}, ${rm_personal_icon}, ${rm_achievement_icon}}) with tag="tieba-proto", requires_body=true, binary_body_mode=true
 
 [MitM]
 hostname = tiebac.baidu.com, c.tieba.baidu.com, tieba.baidu.com
