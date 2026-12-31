@@ -1,3 +1,6 @@
+// 本地 v2（2026-12-31）：挑入上游 v26 秒送修复（JDCronet 显式关闭+版本号微增）、v28 我的页去「新到券」横条
+//      （personInfoAsync 本地回空、资产栏推广项去除、足迹收藏关注买过整排保留）、v31 上滑搜索框去除；
+//      资产卡片换模板/收藏关注悬浮窗/种草分栏需扩 MITM 范围，QuanX 收窄版不带
 (function () {
   var url = ($request && $request.url) || "";
   var m = url.match(/[?&]functionId=([^&#]+)/);
@@ -25,7 +28,8 @@
         '{"code":"0","subCode":"0","isShow":"0","msg":"success","result":{},"success":true}'],
       [/^cornerCarousel$/, '{"code":"0","bizCode":"0","message":"success","data":{"cornerInfoList":[]}}'],
       [/^getBubbleInfo$/, '{"code":"0","result":[]}'],
-      [/^searchBoxWord$/, '{"code":"0","data":[],"list":[]}']
+      [/^searchBoxWord$/, '{"code":"0","data":[],"list":[]}'],
+      [/^personInfoAsync$/, '{"code":0,"data":{},"message":"success"}']
     ];
     for (var i = 0; i < LOCAL.length; i++) {
       if (LOCAL[i][0].test(fid)) {
@@ -66,7 +70,12 @@
   if (fid === "basicConfig") {
     var d = obj.data;
     if (d && typeof d === "object") {
-      if (d.JDCronet && del(d.JDCronet, ["enc_switch", "enc_businessTask"])) changed = true;
+      // v26：光删不管用（App 接着用以前存下的），要同时写明「关」
+      if (d.JDCronet) {
+        if (del(d.JDCronet, ["enc_switch", "enc_businessTask"])) changed = true;
+        if (!d.JDCronet.switch || d.JDCronet.switch.enable !== "0") { d.JDCronet.switch = { enable: "0", switch: "0" }; changed = true; }
+        if (!d.JDCronet.businessTask || Object.keys(d.JDCronet.businessTask).length) { d.JDCronet.businessTask = {}; changed = true; }
+      }
       var ptn = d.JDPersonalTN;
       if (ptn && ptn.TNOtherFloorPerfOptKeys) {
         if (typeof ptn.TNOtherFloorPerfOptKeys === "object") {
@@ -115,7 +124,16 @@
       var out = [];
       floors.forEach(function (f) {
         if (!f || typeof f !== "object") return;
-        if (DROP[String(f.mId || "")] || DROP[String(f.refId || "")]) { changed = true; return; }
+        // v28：足迹/收藏/关注/买过那一排整排保留
+        var _td = f.data && f.data.tnData;
+        var isAct = !!_td && Array.isArray(_td.behaviorList) && _td.behaviorList.some(function (b) { return b && /^(?:liulanjilu|shangpinguanzhu|dianpuguanzhu)$/.test(String(b.functionId || "")); });
+        if (!isAct && (DROP[String(f.mId || "")] || DROP[String(f.refId || "")])) { changed = true; return; }
+        if (_td && Array.isArray(_td.equityList) && _td.equityList.length) {
+          // v28：资产栏里除了资产本身和「更多」，其他带跳转链接的都是推广
+          Object.keys(_td).forEach(function (k) {
+            if (k !== "equityList" && k !== "more" && _td[k] && typeof _td[k] === "object" && JSON.stringify(_td[k]).indexOf('"jumpUrl"') >= 0) { delete _td[k]; changed = true; }
+          });
+        }
         var fd = f.data;
         if (args.mine_finance && /threeInOneFloor|simpleCardFloor|walletFloor/.test(String(f.mId || "") + String(f.refId || "")) && fd && typeof fd === "object") {
           var td = fd.tnData;
@@ -136,6 +154,7 @@
           if (Array.isArray(fd.commonTips) && fd.commonTips.length) { fd.commonTips = []; changed = true; }
           if (Array.isArray(fd.commonWindows) && fd.commonWindows.length) { fd.commonWindows = []; changed = true; }
           var nav = fd.topNavigationBar;
+          if (nav && del(nav, ["searchEntry"])) changed = true; // v31：上滑搜索框
           if (nav && Array.isArray(nav.settingInfos)) {
             nav.settingInfos.forEach(function (s) {
               if (s && s.redDot && s.redDot.bubbleText) { delete s.redDot; changed = true; }
@@ -151,5 +170,7 @@
     if (args.mine_popup && del(obj, ["titleBarIconBubble", "titleBarIconBubbleHeadGp", "equityTips", "equityWindows", "equityFloatLayer"])) changed = true;
   }
 
+  // v26：内容改了版本号也要微增，不然 App 可能当成旧的不收
+  if (changed && fid === "basicConfig" && /^\d{13}$/.test(String(obj.version || ""))) obj.version = Number(obj.version) + 25;
   $done(changed ? { body: JSON.stringify(obj) } : {});
 })();
